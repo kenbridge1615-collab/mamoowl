@@ -1,0 +1,3224 @@
+20260820_index Phase1（実際に利用する用）.html
+1
+100%
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>まもぉ～るくん Phase 0</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#0f4c81">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="まもぉ～る">
+<style>
+:root{
+  --bg:#e7ebee; --panel:#ffffff; --head:#d6dde2; --sub:#eef1f4;
+  --line:#9fabb4; --line2:#c8d1d7;
+  --ink:#11171a; --muted:#4e5c66;
+  --accent:#0f4c81; --accent2:#1668ad; --accentbg:#dde8f3;
+  --ok:#186340; --warn:#7d5800; --bad:#9c211b;
+  --demo:#8a4300; --demobg:#f6e6d5;
+  --ch1:#2f4f8f; --ch2:#1a6b45; --ch3:#a53a1a;
+  --tap:38px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1114; --panel:#151a1e; --head:#1d252a; --sub:#12171a;
+    --line:#3b464e; --line2:#29323a;
+    --ink:#dbe3e8; --muted:#8a99a3;
+    --accent:#5c9ad6; --accent2:#7ab0e4; --accentbg:#152535;
+    --ok:#4fae82; --warn:#c79a35; --bad:#d9736c;
+    --demo:#cd8340; --demobg:#2b1c0d;
+    --ch1:#7fa4de; --ch2:#5cb98c; --ch3:#e0805c;
+  }
+}
+@media (pointer:coarse){ :root{ --tap:44px } }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  font-size:13px;line-height:1.55;overflow:hidden;
+  display:flex;flex-direction:column;height:100dvh;overscroll-behavior:none;
+}
+.mono,.num,input[type=number],td.num,th.num{
+  font-family:Consolas,"SF Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- title bar ---------- */
+.titlebar{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  background:var(--head);border-bottom:1px solid var(--line);
+  padding:max(4px,env(safe-area-inset-top)) 10px 4px;height:auto;min-height:34px}
+.titlebar .app{font-weight:700;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.titlebar .ver{font-size:11px;color:var(--muted);white-space:nowrap}
+.grow{flex:1}
+.tbtn{
+  height:26px;padding:0 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  font:inherit;font-size:12px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.tbtn:hover{background:var(--sub)}
+.tbtn:active{background:var(--head)}
+#dsBtn.demo{background:var(--demo);border-color:var(--demo);color:#fff;font-weight:700}
+#demoBar{display:none;flex:0 0 auto;background:var(--demo);color:#fff;font-size:11.5px;font-weight:700;
+  padding:3px 10px;letter-spacing:.02em;
+  border-bottom:1px solid var(--line)}
+body.demo #demoBar{display:block}
+
+/* ---------- tab strip ---------- */
+.tabs{flex:0 0 auto;display:flex;background:var(--sub);border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:0 0 auto;min-height:var(--tap);padding:0 15px;border:none;border-right:1px solid var(--line2);
+  background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;
+  cursor:pointer;position:relative;white-space:nowrap}
+.tabs button:hover{background:var(--panel)}
+.tabs button.on{background:var(--panel);color:var(--ink)}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+
+/* ---------- content ---------- */
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px}
+.wrap{max-width:1000px;margin:0 auto}
+.view{display:none}
+.view.on{display:block}
+
+.pnl{background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
+.pnl>h2{
+  margin:0;background:var(--head);border-bottom:1px solid var(--line);
+  font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);
+  padding:5px 10px;display:flex;align-items:center;gap:8px}
+.pnl>h2 .r{margin-left:auto;font-weight:600;font-size:11px}
+.pb{padding:10px}
+.pb>p.note{margin-top:0}
+h3{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted);
+  margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line2)}
+h3:first-child{margin-top:0}
+p.sub{color:var(--muted);font-size:12px;margin:0 0 8px}
+
+/* ---------- demo alert ---------- */
+#dmOv{position:fixed;inset:0;z-index:200;display:none;background:var(--bad);color:#fff;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#dmOv.on{display:flex;animation:dmfl 1s steps(1,end) infinite}
+@keyframes dmfl{0%{filter:none}50%{filter:brightness(.62)}}
+#dmOv .mk{font-size:58px;line-height:1}
+#dmOv h2{margin:0;font-size:24px}
+#dmOv .nm{font-size:46px;font-weight:700;font-family:Consolas,ui-monospace,monospace;
+  font-variant-numeric:tabular-nums}
+#dmOv .mt{font-size:14px;opacity:.92}
+#dmOv button{min-height:var(--tap);padding:0 22px;border:1px solid #fff;background:#fff;
+  color:var(--bad);font:inherit;font-weight:700;cursor:pointer}
+/* ---------- herd ---------- */
+.hdlist{border:1px solid var(--line);border-bottom:0}
+.hrow{padding:8px 10px;border-bottom:1px solid var(--line);background:var(--sub);
+  cursor:pointer;border-left:4px solid var(--line2)}
+.hrow.ng{border-left-color:var(--bad);background:var(--demobg)}
+.hrow.ok{border-left-color:var(--ok)}
+.hrow.un{border-left-color:var(--muted)}
+.hrow:active{filter:brightness(.96)}
+.hmain{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hid{font-size:15px;font-weight:700;letter-spacing:.02em}
+.hnm{font-size:12px;color:var(--muted)}
+.hst{margin-left:auto;display:flex;align-items:center;gap:5px;font-weight:700;font-size:14px;white-space:nowrap}
+.hrow.ng .hst{color:var(--bad)}
+.hrow.ok .hst{color:var(--ok)}
+.hrow.un .hst{color:var(--muted)}
+.hpills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 7px;
+  border:1px solid var(--line2);border-radius:999px;
+  font-family:Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.pill b{font-family:system-ui,sans-serif;font-weight:700}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.ng{color:var(--bad);border-color:var(--bad);font-weight:700}
+.pill.un{color:var(--muted)}
+.hage{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.hwhy{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+.dmst{border:1px solid var(--line);border-bottom:0}
+.dmrow{display:flex;align-items:center;gap:9px;padding:9px 11px;
+  border-bottom:1px solid var(--line);background:var(--sub)}
+.dmrow .nm{flex:0 0 54px;font-weight:700;font-size:15px}
+.dmrow .vl{flex:1;text-align:right;font-family:Consolas,ui-monospace,monospace;
+  font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.dmrow .vl .un{font-size:11px;color:var(--muted);margin-left:3px}
+.dmrow .stt{flex:0 0 auto;display:flex;align-items:center;gap:5px;
+  font-weight:700;font-size:15px;min-width:92px;justify-content:flex-end}
+.dmrow.ok .stt{color:var(--ok)}
+.dmrow.ng .stt{color:var(--bad)}
+.dmrow.ng{background:var(--demobg)}
+.dmrow.off{opacity:.45}
+.dmrow.off .stt{font-size:12px;font-weight:600;color:var(--muted)}
+.cow{width:27px;height:23px;flex:0 0 auto;overflow:visible}
+.dmbig{text-align:center;padding:14px 10px;border:2px solid var(--line);background:var(--sub)}
+.dmbig.ok{border-color:var(--ok)}
+.dmbig.al{border-color:var(--bad);background:var(--demobg)}
+.dmbig .v{font-size:46px;font-weight:700;font-family:Consolas,ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;line-height:1.1}
+.dmbig .v small{font-size:17px;color:var(--muted);margin-left:5px}
+.dmbig .s{font-size:15px;font-weight:700;margin-top:5px}
+.dmbig.ok .s{color:var(--ok)}
+.dmbig.al .s{color:var(--bad)}
+.dmbig .x{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* ---------- readout ---------- */
+.rd{display:flex;flex-wrap:wrap;border:1px solid var(--line2);border-right:0;border-bottom:0}
+.rd>div{flex:1 1 110px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);
+  padding:5px 9px;background:var(--sub);min-width:0}
+.rd span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.rd b{display:block;font-size:16px;font-weight:600;font-family:Consolas,ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd b.sm{font-size:12.5px;line-height:1.7}
+
+/* ---------- voltage monitor ---------- */
+.vrow{display:flex;align-items:center;gap:9px;padding:5px 0}
+.vrow .nm{flex:0 0 34px;font-size:11px;font-weight:700;color:var(--muted);
+  font-family:Consolas,ui-monospace,monospace}
+.vrow .bar{flex:1;height:13px;background:var(--sub);border:1px solid var(--line2);position:relative;min-width:60px}
+.vrow .bar i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .25s linear,left .25s linear}
+.vrow .bar b.zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);z-index:1}
+.vrow .val{flex:0 0 88px;text-align:right;font-size:14px;font-weight:600;
+  font-family:Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.vrow .val small{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:2px}
+
+/* ---------- table ---------- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line2)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--head);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.03em;
+  text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr.sel:hover{background:var(--accentbg);cursor:pointer}
+td.num,th.num{text-align:right}
+.tbl-empty{padding:14px 10px;color:var(--muted);font-size:12px;text-align:center;
+  border:1px solid var(--line2);background:var(--sub)}
+
+/* ---------- forms ---------- */
+.fld{margin-bottom:8px}
+.fld label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600}
+input,select,textarea{
+  width:100%;min-height:var(--tap);padding:5px 8px;border:1px solid var(--line);border-radius:2px;
+  background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+@media(min-width:700px){ input,select,textarea{font-size:13px} }
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:-2px}
+textarea{font-family:Consolas,ui-monospace,monospace;font-size:12px;min-height:100px;resize:vertical}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.btn{
+  min-height:var(--tap);padding:0 14px;border:1px solid var(--line);border-radius:2px;
+  background:linear-gradient(180deg,var(--panel),var(--sub));color:var(--ink);
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--sub)}
+.btn:active{background:var(--head)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent2)}
+.btn.dgr{color:var(--bad)}
+.btn.wide{width:100%}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* ---------- misc ---------- */
+.tag{display:inline-block;padding:0 6px;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+  border:1px solid var(--line);color:var(--muted);background:var(--sub);border-radius:2px;white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag.bad{color:var(--bad);border-color:var(--bad)}
+.note{border:1px solid var(--line2);border-left:3px solid var(--accent);background:var(--sub);
+  padding:6px 9px;font-size:12px;margin:8px 0}
+.note.warn{border-left-color:var(--demo);background:var(--demobg)}
+.note.bad{border-left-color:var(--bad)}
+code{font-family:Consolas,ui-monospace,monospace;font-size:12px;background:var(--sub);
+  border:1px solid var(--line2);padding:0 3px}
+ul.t{margin:5px 0;padding-left:19px}
+ul.t li{margin:2px 0;font-size:12.5px}
+.hidden{display:none !important}
+.log{background:#0d1114;color:#c8d6dd;border:1px solid var(--line);padding:7px 9px;
+  font-family:Consolas,ui-monospace,monospace;font-size:11.5px;line-height:1.45;
+  max-height:190px;overflow:auto;white-space:pre-wrap;margin-top:8px}
+
+/* ---------- chart ---------- */
+.plot{border:1px solid var(--line);background:var(--panel);position:relative}
+canvas{width:100%;display:block;touch-action:none}
+.xhair{position:absolute;left:6px;top:6px;background:var(--panel);border:1px solid var(--line);
+  padding:3px 7px;font-family:Consolas,ui-monospace,monospace;font-size:11px;
+  pointer-events:none;opacity:0;white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden}
+.xhair.on{opacity:1}
+.lgd{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.lgd i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:4px}
+
+/* ---------- status bar ---------- */
+.sbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:0;
+  background:var(--head);border-top:1px solid var(--line);
+  font-size:11px;color:var(--muted);
+  padding-bottom:env(safe-area-inset-bottom);height:auto;min-height:23px;overflow:hidden}
+.sbar>span{padding:2px 9px;border-right:1px solid var(--line2);white-space:nowrap}
+.sbar>span:last-child{border-right:0}
+.sbar .msg{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.sbar .demo{color:#fff;background:var(--demo);font-weight:700}
+
+/* ---------- dialog ---------- */
+.dlgwrap{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
+.dlgwrap.on{display:flex}
+.scrim{position:absolute;inset:0;background:rgba(6,12,16,.55)}
+.dlg{position:relative;background:var(--panel);border:1px solid var(--line);
+  width:520px;max-width:100%;max-height:88dvh;display:flex;flex-direction:column;
+  box-shadow:0 6px 22px rgba(0,0,0,.3)}
+.dlg .dh{background:var(--accent);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;
+  padding:6px 10px;border-bottom:1px solid var(--line)}
+.dlg .db{padding:10px;overflow-y:auto}
+.dlg .df{padding:8px 10px;border-top:1px solid var(--line);background:var(--sub);
+  display:flex;gap:6px;justify-content:flex-end}
+#toast{position:fixed;right:10px;bottom:32px;z-index:80;display:flex;flex-direction:column;
+  gap:5px;align-items:flex-end;pointer-events:none;max-width:calc(100vw - 20px)}
+.tst{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  padding:5px 10px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tst.bad{border-left-color:var(--bad);color:var(--bad)}
+.tst.ok{border-left-color:var(--ok)}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <span class="app">まもぉ～るくん</span>
+  <span class="ver">Phase 0 / 測定データ検証</span>
+  <span class="grow"></span>
+  <button class="tbtn" id="dsBtn">区分: 実測</button>
+  <button class="tbtn" id="btnSettings">設定</button>
+</div>
+<div id="demoBar">デモ区分 — 表示中の値はすべて説明用の作り物です。実測ではありません。</div>
+<div class="tabs" id="tabs"></div>
+
+<main id="main"><div class="wrap">
+
+<!-- ================= 概要 ================= -->
+<section id="v-home" class="view on">
+  <section class="pnl"><h2>保有データ<span class="r" id="homeDsTag"></span></h2><div class="pb">
+    <div class="rd" id="homeRd"></div>
+    <p class="sub" id="homeDs" style="margin:8px 0 0"></p>
+  </div></section>
+
+  <section class="pnl"><h2>次の手順</h2><div class="pb">
+    <div id="homeNext"></div>
+  </div></section>
+
+  <section class="pnl"><h2>受入基準（要件定義書 §12）</h2><div class="pb">
+    <div id="homeAccept"></div>
+  </div></section>
+</section>
+
+<!-- ================= 個体 ================= -->
+<section id="v-animals" class="view">
+  <section class="pnl"><h2>個体<span class="r" id="aniCount"></span></h2><div class="pb">
+    <div id="aniTbl"></div>
+    <div class="btns"><button class="btn pri" id="addAni">個体を追加</button></div>
+  </div></section>
+
+  <section class="pnl"><h2>装着<span class="r" id="attCount"></span></h2><div class="pb">
+    <p class="sub">測定データはここで登録した装着期間に基づいて個体へ帰属します</p>
+    <div id="attTbl"></div>
+    <div class="btns"><button class="btn pri" id="addAtt">装着を登録</button></div>
+  </div></section>
+
+  <section class="pnl"><h2>デバイス<span class="r" id="devCount"></span></h2><div class="pb">
+    <div id="devTbl"></div>
+    <div class="btns"><button class="btn" id="addDev">デバイスを追加</button></div>
+  </div></section>
+</section>
+
+<!-- ================= 取り込み ================= -->
+<section id="v-import" class="view">
+  <section class="pnl"><h2>耳標から取り込む<span class="r" id="bleTag"></span></h2><div class="pb">
+    <div class="fld"><label for="iAtt">取り込み先の装着</label><select id="iAtt"></select></div>
+    <div id="bleState"></div>
+    <div class="btns" id="bleBtns"></div>
+    <div id="bleLog" class="log hidden"></div>
+    <div id="iPreview"></div>
+  </div></section>
+
+  <section class="pnl"><h2>電圧モニタ<span class="r" id="voltTag"></span></h2><div class="pb">
+    <p class="sub">耳標の 3 本のアナログピンに今かかっている電圧をその場で読みます。
+      配線や電源を確かめるための道具で、読んだ値は保存されません。</p>
+    <div class="btns" id="voltBtns"></div>
+    <div id="voltRd"></div>
+    <div id="voltNote"></div>
+  </div></section>
+
+  <section class="pnl"><h2>接続の準備<span class="r" id="envTag"></span></h2><div class="pb">
+    <div id="envDiag"></div>
+    <div id="envGuide"></div>
+  </div></section>
+
+</section>
+
+<!-- ================= 推移 ================= -->
+<section id="v-series" class="view">
+  <section class="pnl"><h2>推移</h2><div class="pb">
+    <div class="cols">
+      <div class="fld"><label for="sAtt">装着</label><select id="sAtt"></select></div>
+      <div class="fld"><label>&nbsp;</label><button class="btn" id="sFetch">吸い上げる</button></div>
+      <div class="fld"><label>&nbsp;</label><button class="btn" id="sLive">自動更新を始める</button></div>
+      <div class="fld"><label for="sMode">表示</label>
+        <select id="sMode"><option value="conv">換算値</option><option value="raw">生電位 (mV)</option></select></div>
+      <div class="fld"><label for="sSpan">表示幅</label>
+        <select id="sSpan">
+          <option value="all">全期間</option><option value="72">72 時間</option>
+          <option value="24">24 時間</option><option value="6">6 時間</option>
+        </select></div>
+      <div class="fld"><label>&nbsp;</label><button class="btn" id="sExport">この装着の CSV 出力</button></div>
+    </div>
+    <div class="rd" id="sRd" style="margin-bottom:8px"></div>
+    <div id="sNote"></div>
+    <div class="plot"><canvas id="chart" height="600"></canvas><div class="xhair" id="xhair"></div></div>
+    <div class="lgd">
+      <span><i style="background:var(--ch1)"></i>pH</span>
+      <span><i style="background:var(--ch2)"></i>Na⁺</span>
+      <span><i style="background:var(--ch3)"></i>Ca²⁺</span>
+      <span><i style="background:var(--muted)"></i>品質不良（値を出さない）</span>
+      <span><i style="background:var(--muted);opacity:.35"></i>欠測（補間しない）</span>
+    </div>
+    <p class="sub" style="margin-top:6px">なぞる=値表示 / 横ドラッグ=移動 / 2本指つまみ・ホイール=拡大縮小 / ダブルタップ=全期間</p>
+  </div></section>
+
+  <section class="pnl"><h2>品質フラグ</h2><div class="pb"><div id="sQual"></div></div></section>
+</section>
+
+<!-- ================= 牛群 ================= -->
+<section id="v-herd" class="view">
+  <section class="pnl"><h2>牛群のようす<span class="r" id="hdTag"></span></h2><div class="pb">
+    <div class="rd" id="hdRd" style="margin-bottom:8px"></div>
+    <div id="hdNote"></div>
+    <div class="cols">
+      <div class="fld"><label for="hdQ">個体識別番号で絞る</label>
+        <input id="hdQ" type="text" inputmode="numeric" placeholder="番号の一部"></div>
+      <div class="fld"><label for="hdOnly">表示</label>
+        <select id="hdOnly">
+          <option value="0">すべての個体</option>
+          <option value="1">手当てが要る個体だけ</option>
+        </select></div>
+      <div class="fld"><label for="hdSort">並び</label>
+        <select id="hdSort">
+          <option value="state">状態の重い順</option>
+          <option value="aid">個体識別番号の順</option>
+          <option value="time">最終データが新しい順</option>
+        </select></div>
+    </div>
+    <div class="hdlist" id="hdList"></div>
+    <p class="sub" id="hdFoot" style="margin:8px 0 0"></p>
+  </div></section>
+
+  <section class="pnl"><h2>判定のしきい値</h2><div class="pb">
+    <p class="sub">最後に取り込んだ測定点を、この範囲に入っているかで見ます。
+      空欄の側は見ません（下限だけ・上限だけでも構いません）。
+      しきい値はここに入れた値がそのまま使われます。<b>既定値は入れていません</b> —
+      根拠のある値をご自身で決めて入れてください。</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>項目</th><th class="num">下限</th><th class="num">上限</th><th>単位</th></tr></thead>
+      <tbody id="hdBandB"></tbody>
+    </table></div>
+    <h3>データの古さ</h3>
+    <div class="cols">
+      <div class="fld"><label for="hdStale">これより古いデータは判定しない (時間)</label>
+        <input id="hdStale" type="number" step="1" min="1" inputmode="numeric"></div>
+      <div class="fld"><label for="hdStalePre">よく使う長さ</label>
+        <select id="hdStalePre">
+          <option value="">選ぶ…</option>
+          <option value="24">24 時間（毎日見回る）</option>
+          <option value="48">48 時間（1 日空くことがある）</option>
+          <option value="72">72 時間（週に何度か）</option>
+        </select></div>
+    </div>
+    <p class="sub" id="hdStaleHint" style="margin:0"></p>
+    <div class="note">品質が良くない測定点（較正なし・較正の有効時間切れ・温度が補償範囲外・
+      信号が不安定・装着外れの疑い）は、換算値を出さず「判定できず」として扱います。
+      値が出ていないことを、出ているように見せないためです。</div>
+  </div></section>
+
+  <section class="pnl"><h2>出力</h2><div class="pb">
+    <p class="sub">いまの一覧をそのまま CSV に出します。見回りの記録や連絡に使えます。</p>
+    <div class="btns" style="margin-top:0">
+      <button class="btn" id="hdCsv">この一覧を CSV に出す</button>
+    </div>
+  </div></section>
+</section>
+
+<!-- ================= デモ ================= -->
+<section id="v-demo" class="view">
+  <section class="pnl"><h2>いまの状態<span class="r" id="dmTag"></span></h2><div class="pb">
+    <div id="dmState"></div>
+    <div class="dmst" id="dmRows"></div>
+    <p class="sub" id="dmSub" style="margin:8px 0 0"></p>
+    <div class="btns" id="dmBtns"></div>
+  </div></section>
+
+  <section class="pnl"><h2>推移</h2><div class="pb">
+    <div class="plot"><canvas id="dmChart"></canvas></div>
+    <p class="sub" id="dmLgd" style="margin:6px 0 0"></p>
+  </div></section>
+
+  <section class="pnl"><h2>チャネルの割り当てとしきい値</h2><div class="pb">
+    <p class="sub">耳標のどの端子がどのイオンかを決め、それぞれにしきい値を置きます。
+      使わない行は「使わない」にすると、判定からも表示からも外れます。</p>
+    <div id="dmWire"></div>
+    <div class="btns" style="margin-top:0">
+      <button class="btn" id="dmAuto">機器の申告に合わせて割り当てる</button>
+    </div>
+    <div class="tblwrap" style="margin-top:8px"><table id="dmCfg">
+      <thead><tr>
+        <th>イオン</th><th>元の端子</th><th>判定に使う値</th><th>向き</th><th class="num">しきい値</th>
+      </tr></thead>
+      <tbody id="dmCfgB"></tbody>
+    </table></div>
+    <div id="dmThrBox"></div>
+  </div></section>
+
+  <section class="pnl"><h2>発報のしかた</h2><div class="pb">
+    <div class="cols">
+      <div class="fld"><label for="dmHold">連続超過で発報 (秒)</label>
+        <input id="dmHold" type="number" step="1" min="0" inputmode="numeric"></div>
+      <div class="fld"><label for="dmHyst">復帰の余裕 (2 溶液の幅に対する %)</label>
+        <input id="dmHyst" type="number" step="1" min="0" inputmode="numeric"></div>
+      <div class="fld"><label for="dmSound">音</label>
+        <select id="dmSound"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></div>
+      <div class="fld"><label for="dmVib">振動</label>
+        <select id="dmVib"><option value="1">震わせる</option><option value="0">震わせない</option></select></div>
+      <div class="fld"><label for="dmNoti">通知</label>
+        <select id="dmNoti"><option value="1">出す</option><option value="0">出さない</option></select></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="dmTest">発報を試す（5 秒）</button>
+    </div>
+    <div class="note">1 点でも超えたら鳴らす作りにすると、電極のノイズで表示が点滅します。
+      指定した秒数だけ続けて超えた項目だけを切り替え、戻るときは少し余裕を取ってから戻します。</div>
+    <div id="dmNoti2"></div>
+  </div></section>
+
+  <section class="pnl"><h2>2 点で濃度に換算する（任意）</h2><div class="pb">
+    <p class="sub">デモに使う 2 つの溶液を、そのまま標準液に使います。電極を浸けて記録ボタンを押すと
+      <b>3 チャネルぶんまとめて</b>取り込みます。両方そろった行から順に、濃度で判定できるようになります。
+      記録しなければ電位（mV）のままでもデモはできます。</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>イオン</th><th class="num">溶液 A の値</th><th class="num">溶液 B の値</th>
+        <th class="num">A の電位</th><th class="num">B の電位</th></tr></thead>
+      <tbody id="dmSolB"></tbody>
+    </table></div>
+    <div class="fld" style="margin-top:8px"><label for="dmCapSec">取り込み秒数（この間の後半を平均します）</label>
+      <input id="dmCapSec" type="number" step="1" min="3" inputmode="numeric"></div>
+    <div class="btns">
+      <button class="btn" id="dmCap1">溶液 A の電位を記録</button>
+      <button class="btn" id="dmCap2">溶液 B の電位を記録</button>
+      <button class="btn dgr" id="dmCalClr">換算をやめる</button>
+    </div>
+    <div id="dmCalOut"></div>
+  </div></section>
+
+  <section class="pnl"><h2>記録</h2><div class="pb">
+    <div class="rd" id="dmRd" style="margin-bottom:8px"></div>
+    <div id="dmEv"></div>
+    <div class="btns">
+      <button class="btn" id="dmCsv">CSV に出す</button>
+      <button class="btn dgr" id="dmClr">記録を消す</button>
+    </div>
+  </div></section>
+</section>
+
+<!-- ================= 設定 ================= -->
+<section id="v-settings" class="view">
+  <section class="pnl"><h2>換算の設定</h2><div class="pb">
+    <p class="sub">生電位が正本です。ここを変えると過去のデータも遡って再計算されます</p>
+    <div class="cols">
+      <div class="fld"><label for="cvVer">換算版の名称</label><input id="cvVer" class="mono"></div>
+      <div class="fld"><label for="cvTcal">較正温度 (℃)</label><input id="cvTcal" type="number" step="0.1" inputmode="decimal"></div>
+      <div class="fld"><label for="cvTemp">温度補償</label>
+        <select id="cvTemp"><option value="1">適用する</option><option value="0">適用しない</option></select></div>
+      <div class="fld"><label for="cvAct">活量→濃度 補正</label>
+        <select id="cvAct"><option value="none">行わない</option><option value="davies">Davies 式</option></select></div>
+    </div>
+    <h3>チャネル別 較正係数</h3>
+    <div class="tblwrap"><table>
+      <tr><th style="width:70px">ch</th><th>E₀ (mV)</th><th>傾き</th></tr>
+      <tr><td>pH</td><td><input id="cvPhE0" type="number" step="0.01" inputmode="decimal"></td>
+        <td><input id="cvPhS" type="number" step="0.01" inputmode="decimal"></td></tr>
+      <tr><td>Na⁺</td><td><input id="cvNaE0" type="number" step="0.01" inputmode="decimal"></td>
+        <td><input id="cvNaS" type="number" step="0.01" inputmode="decimal"></td></tr>
+      <tr><td>Ca²⁺</td><td><input id="cvCaE0" type="number" step="0.01" inputmode="decimal"></td>
+        <td><input id="cvCaS" type="number" step="0.01" inputmode="decimal"></td></tr>
+    </table></div>
+    <div class="note">既定値は電極を較正するまでの仮の値です。較正するまで換算値は目安であって測定値ではありません。</div>
+    <h3>品質判定しきい値</h3>
+    <div class="cols">
+      <div class="fld"><label for="qInt">期待サンプル間隔 (分)</label><input id="qInt" type="number" step="0.5" inputmode="decimal"></div>
+      <div class="fld"><label for="qGap">欠測とみなす倍率</label><input id="qGap" type="number" step="0.1" inputmode="decimal"></div>
+      <div class="fld"><label for="qTmin">温度下限 (℃)</label><input id="qTmin" type="number" step="0.5" inputmode="decimal"></div>
+      <div class="fld"><label for="qTmax">温度上限 (℃)</label><input id="qTmax" type="number" step="0.5" inputmode="decimal"></div>
+      <div class="fld"><label for="qUns">不安定判定 (mV/分)</label><input id="qUns" type="number" step="0.1" inputmode="decimal"></div>
+      <div class="fld"><label for="qCal">較正の有効時間 (時間)</label><input id="qCal" type="number" step="1" inputmode="numeric"></div>
+    </div>
+    <div class="btns"><button class="btn pri" id="cvSave">保存して再計算</button></div>
+  </div></section>
+
+  <section class="pnl"><h2>出力・復元</h2><div class="pb">
+    <p class="sub">出力には必ずデータ区分と換算版の列が入ります</p>
+    <div class="btns" style="margin-top:0">
+      <button class="btn" id="exMeas">測定データ CSV</button>
+      <button class="btn" id="exAll">全データ JSON</button>
+      <button class="btn" id="imAll">JSON から復元</button>
+      <input id="imFile" type="file" accept=".json" class="hidden">
+    </div>
+  </div></section>
+
+  <section class="pnl"><h2>表示文言の自己点検</h2><div class="pb">
+    <p class="sub">用語辞書に照らして画面上の文言を機械的に点検します</p>
+    <div class="btns" style="margin-top:0"><button class="btn" id="termRun">点検</button></div>
+    <div id="termOut"></div>
+  </div></section>
+
+  <section class="pnl"><h2>デモデータ</h2><div class="pb">
+    <div class="note warn">デモデータは説明のための作り物で、実測ではありません。実測区分には入らず、
+      同じグラフにも混ざりません。出力の区分列は必ず <code>demo</code> になります。</div>
+    <div class="btns" style="margin-top:0">
+      <button class="btn" id="demoGen">デモデータを作る</button>
+      <button class="btn dgr" id="demoDel">デモデータを消す</button>
+    </div>
+  </div></section>
+
+  <section class="pnl"><h2>このツールについて</h2><div class="pb">
+    <p class="sub">測定値の記録と表示を行うもので、獣医療上の判断を代替しません。センサ耳標および本ツールは
+      法定耳標を代替しません。データはこの端末内にのみ保存され、外部へ送信されません。</p>
+    <div id="envTbl" style="margin-top:8px"></div>
+    <div class="btns"><button class="btn dgr" id="wipe">保存データをすべて消去</button></div>
+  </div></section>
+</section>
+
+</div></main>
+
+<div class="sbar">
+  <span id="stDs">区分: 実測</span>
+  <span id="stCount">—</span>
+  <span id="stBle">BLE: —</span>
+  <span id="stStore">保存: —</span>
+  <span class="grow msg" id="stMsg"></span>
+</div>
+
+<div class="dlgwrap" id="dlgWrap">
+  <div class="scrim" id="scrim"></div>
+  <div class="dlg"><div class="dh" id="dlgTitle"></div><div class="db" id="dlgBody"></div>
+    <div class="df" id="dlgFoot"></div></div>
+</div>
+<div id="toast"></div>
+
+<div id="dmOv">
+  <div class="mk">&#9888;</div>
+  <h2 id="dmOvH">しきい値を超えました</h2>
+  <div class="nm" id="dmOvNm">--</div>
+  <div class="mt" id="dmOvMt"></div>
+  <button id="dmOvX">確認した（音を止める）</button>
+</div>
+
+<script>
+"use strict";
+
+/* ===================== 定数 ===================== */
+var CH = ["ph", "na", "ca"];
+var CH_LABEL = { ph: "pH", na: "Na+", ca: "Ca2+" };
+var CH_UNIT = { ph: "", na: " mmol/L", ca: " mmol/L" };
+var FORBIDDEN = ["診断", "治療", "予防", "疾病", "罹患", "低カルシウム血症", "乳熱", "正常", "異常", "効きます", "治る"];
+var FLAG_JA = {
+  gap_before: "欠測あり", temp_range: "温度が補償範囲外", unstable: "信号が不安定",
+  no_cal: "較正記録なし", cal_expired: "較正の有効時間切れ", detached: "装着外れの疑い",
+  cal_pending: "較正直後で安定待ち", temp_fault: "温度の読み取り失敗", low_batt: "電池残量が少ない",
+  no_frontend: "電極フロントエンド未実装（生ADC値）"
+};
+var BLOCKING = ["temp_range", "unstable", "detached", "no_cal", "cal_expired",
+  "temp_fault", "cal_pending", "no_frontend"];
+var DEFAULT_CONV = {
+  version: "cv-2026-08-02-a", tCal: 25, tempComp: 1, activity: "none",
+  ph: { e0: 414.12, slope: -59.16 }, na: { e0: -126.98, slope: 59.16 }, ca: { e0: -2.34, slope: 29.58 }
+};
+var DEFAULT_QUAL = { intervalMin: 10, gapFactor: 2.5, tMin: 0, tMax: 45, unstableMvPerMin: 8, calValidH: 72 };
+/* このアプリが想定する配線。firmware_arduino/mamoaru_eartag（3ch）に合わせてある。
+     A1 = RE（基準電極）… 全チャネル共通の負入力。測定チャネルではない
+     A0 = pH  → VOLT の ch1
+     A3 = Na+ → VOLT の ch2
+     A5 = Ca2+→ VOLT の ch3
+   耳標が INFO で別の pins= を申告してきたら、デモタブで警告を出す。 */
+var WIRING = {
+  re: "A1", fw: "mamoaru_eartag", label: "A1=RE / A0=pH / A3=Na+ / A5=Ca2+",
+  ch: [{ pin: "A0", k: "ph", label: "pH(A0)" },
+       { pin: "A3", k: "na", label: "Na(A3)" },
+       { pin: "A5", k: "ca", label: "Ca(A5)" }]
+};
+var DEFAULT_DEMO = {
+  v: 3,
+  /* src は VOLT の ch1/ch2/ch3 のどれを使うか（-1 は使わない）。
+     a / b は溶液 A / B に入れてある値。pH だけは対数を取らない直線であてる。 */
+  rows: [
+    { k: "ph", src: 0, use: true, basis: "mv",
+      thrMv: 0, dirMv: "above", thrConc: 6.7, dirConc: "below",
+      a: 7.0, b: 6.4, e1: null, e2: null, slope: null, e0: null, calOn: false },
+    { k: "na", src: 1, use: true, basis: "mv",
+      thrMv: 0, dirMv: "above", thrConc: 155, dirConc: "above",
+      a: 140, b: 170, e1: null, e2: null, slope: null, e0: null, calOn: false },
+    { k: "ca", src: 2, use: true, basis: "mv",
+      thrMv: 0, dirMv: "above", thrConc: 2.45, dirConc: "above",
+      a: 1.2, b: 5.0, e1: null, e2: null, slope: null, e0: null, calOn: false }
+  ],
+  holdSec: 3, hystPct: 5, sound: 1, vib: 1, noti: 1, capSec: 15
+};
+/* 牛群の判定に使う範囲。既定値は空にしてある。根拠のない数字を初期値として置くと、
+   それが基準であるかのように使われてしまうため（本書 §0 のシミュレーション禁止に同じ）。 */
+var DEFAULT_HERD = {
+  v: 1, staleH: 48, onlyNg: false, q: "", sort: "state",
+  band: { ph: { lo: null, hi: null }, na: { lo: null, hi: null }, ca: { lo: null, hi: null } }
+};
+var NUS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+var NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+var NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+var TABS = [["home", "概要"], ["herd", "牛群"], ["animals", "個体"], ["import", "取り込み"],
+  ["series", "推移"], ["demo", "デモ"], ["settings", "設定"]];
+
+/* ===================== 保存 ===================== */
+var DB = {
+  animals: [], devices: [], attachments: [], measurements: [], calibrations: [], refs: [],
+  conv: null, qual: null, demo: null, herd: null, seenFirst: false, nextId: 1
+};
+var STORE_KEY = "mamoaru_phase0_v1", idbHandle = null, saveTimer = null;
+
+function openIDB() {
+  return new Promise(function (res) {
+    if (!window.indexedDB) return res(null);
+    var req; try { req = indexedDB.open("mamoaru_phase0", 1); } catch (e) { return res(null); }
+    req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+    req.onsuccess = function () { res(req.result); };
+    req.onerror = function () { res(null); };
+    setTimeout(function () { res(null); }, 2500);
+  });
+}
+function idbGet(db, k) {
+  return new Promise(function (res) {
+    try { var r = db.transaction("kv", "readonly").objectStore("kv").get(k);
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(undefined); };
+    } catch (e) { res(undefined); }
+  });
+}
+function idbPut(db, k, v) {
+  return new Promise(function (res) {
+    try { var r = db.transaction("kv", "readwrite").objectStore("kv").put(v, k);
+      r.onsuccess = function () { res(1); }; r.onerror = function () { res(0); };
+    } catch (e) { res(0); }
+  });
+}
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    var blob = JSON.stringify(DB);
+    if (idbHandle) return idbPut(idbHandle, STORE_KEY, blob);
+    try { localStorage.setItem(STORE_KEY, blob); }
+    catch (e) { toast("保存領域が足りません。JSON で書き出してください", "bad"); }
+  }, 300);
+}
+async function load() {
+  idbHandle = await openIDB();
+  var blob = null;
+  if (idbHandle) blob = await idbGet(idbHandle, STORE_KEY);
+  if (!blob) { try { blob = localStorage.getItem(STORE_KEY); } catch (e) {} }
+  if (blob) { try {
+    var o = JSON.parse(blob);
+    Object.keys(DB).forEach(function (k) { if (o[k] !== undefined) DB[k] = o[k]; });
+  } catch (e) {} }
+  if (!DB.conv) DB.conv = JSON.parse(JSON.stringify(DEFAULT_CONV));
+  if (!DB.qual) DB.qual = JSON.parse(JSON.stringify(DEFAULT_QUAL));
+  if (!DB.demo) DB.demo = JSON.parse(JSON.stringify(DEFAULT_DEMO));
+  if (!DB.herd) DB.herd = JSON.parse(JSON.stringify(DEFAULT_HERD));
+  if (DB.herd.staleH === 12) DB.herd.staleH = DEFAULT_HERD.staleH;   // 旧既定からの引き上げ
+  if (!DB.calibrations) DB.calibrations = [];
+}
+function newId() { return DB.nextId++; }
+
+/* ===================== 汎用 ===================== */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function p2(n) { return n < 10 ? "0" + n : "" + n; }
+function fmtT(ms) { if (!ms) return ""; var d = new Date(ms);
+  return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function fmtTs(ms) { return fmtT(ms) + ":" + p2(new Date(ms).getSeconds()); }
+function fmtShort(ms) { var d = new Date(ms);
+  return p2(d.getMonth() + 1) + "/" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function isoLocal(ms) { var d = new Date(ms);
+  return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "T" + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function parseLocal(v) { return v ? new Date(v).getTime() : null; }
+function num(v) { var x = parseFloat(v); return isFinite(x) ? x : null; }
+function ds() { return DB.__ds || "measured"; }
+function inDs(r) { return r.ds === ds(); }
+function download(name, text, mime) {
+  var b = new Blob(["﻿" + text], { type: (mime || "text/csv") + ";charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = name; a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+}
+function csvCell(v) { var s = (v === null || v === undefined) ? "" : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function toCsv(rows) { return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n"); }
+function parseCsv(text) {
+  var rows = [], row = [], cur = "", q = false, i;
+  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return r.length > 1 || (r[0] || "").trim() !== ""; });
+}
+function tbl(head, rows, emptyMsg, rowAttr) {
+  if (!rows.length) return '<div class="tbl-empty">' + esc(emptyMsg) + "</div>";
+  return '<div class="tblwrap"><table><thead><tr>' +
+    head.map(function (h) {
+      return '<th' + (h[1] ? ' class="num"' : "") + ">" + esc(h[0]) + "</th>";
+    }).join("") + "</tr></thead><tbody>" +
+    rows.map(function (r, i) {
+      return "<tr" + (rowAttr ? " " + rowAttr(i) : "") + ">" + r.map(function (c, j) {
+        return "<td" + (head[j] && head[j][1] ? ' class="num"' : "") + ">" + c + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody></table></div>";
+}
+
+/* ===================== UI 部品 ===================== */
+function toast(msg, kind) {
+  $("stMsg").textContent = msg;
+  var el = document.createElement("div");
+  el.className = "tst" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  $("toast").appendChild(el);
+  setTimeout(function () { el.remove(); }, 2600);
+}
+var dlgResolve = null;
+function openDlg(title, bodyHtml, footHtml, onMount) {
+  $("dlgTitle").textContent = title;
+  $("dlgBody").innerHTML = bodyHtml;
+  $("dlgFoot").innerHTML = footHtml;
+  $("dlgWrap").classList.add("on");
+  if (onMount) onMount();
+}
+function closeDlg(val) {
+  $("dlgWrap").classList.remove("on");
+  $("dlgBody").innerHTML = ""; $("dlgFoot").innerHTML = "";
+  if (dlgResolve) { var r = dlgResolve; dlgResolve = null; r(val); }
+}
+$("scrim").onclick = function () { closeDlg(null); };
+function askConfirm(title, body, okLabel, danger) {
+  return new Promise(function (res) {
+    dlgResolve = res;
+    openDlg(title, '<p class="sub" style="margin:0">' + esc(body || "") + "</p>",
+      '<button class="btn" id="_ng">キャンセル</button>' +
+      '<button class="btn ' + (danger ? "dgr" : "pri") + '" id="_ok">' + esc(okLabel || "OK") + "</button>",
+      function () {
+        $("_ok").onclick = function () { closeDlg(true); };
+        $("_ng").onclick = function () { closeDlg(false); };
+      });
+  });
+}
+function askForm(title, fields, okLabel) {
+  return new Promise(function (res) {
+    dlgResolve = res;
+    var html = "";
+    fields.forEach(function (f) {
+      html += '<div class="fld"><label for="_f_' + f.k + '">' + esc(f.label) + "</label>";
+      if (f.type === "select") {
+        html += '<select id="_f_' + f.k + '">' + f.options.map(function (o) {
+          return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(f.value) ? " selected" : "") +
+            ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
+      } else {
+        html += '<input id="_f_' + f.k + '" type="' + (f.type || "text") + '"' +
+          (f.value !== undefined && f.value !== null ? ' value="' + esc(f.value) + '"' : "") +
+          (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") +
+          (f.step ? ' step="' + f.step + '"' : "") +
+          (f.inputmode ? ' inputmode="' + f.inputmode + '"' : "") + ">";
+      }
+      if (f.hint) html += '<p class="sub" style="margin:2px 0 0">' + esc(f.hint) + "</p>";
+      html += "</div>";
+    });
+    openDlg(title, html,
+      '<button class="btn" id="_ng">キャンセル</button>' +
+      '<button class="btn pri" id="_ok">' + esc(okLabel || "保存") + "</button>",
+      function () {
+        $("_ok").onclick = function () {
+          var out = {};
+          fields.forEach(function (f) { out[f.k] = $("_f_" + f.k).value; });
+          closeDlg(out);
+        };
+        $("_ng").onclick = function () { closeDlg(null); };
+        var first = $("_f_" + fields[0].k); if (first) setTimeout(function () { first.focus(); }, 60);
+      });
+  });
+}
+
+/* ===================== 参照 ===================== */
+function animalById(id) { return DB.animals.filter(function (a) { return a.id === id; })[0]; }
+function deviceById(id) { return DB.devices.filter(function (d) { return d.id === id; })[0]; }
+function attById(id) { return DB.attachments.filter(function (t) { return t.id === id; })[0]; }
+function attLabel(t) {
+  var a = animalById(t.animalId), d = deviceById(t.deviceId);
+  return (d ? d.devId : "?") + " > " + (a ? a.aid : "?") + "  " + fmtShort(t.start);
+}
+function measOf(attId) {
+  return DB.measurements.filter(function (m) { return m.attId === attId; })
+    .sort(function (x, y) { return x.t - y.t; });
+}
+function calAt(attId, t) {
+  var best = null;
+  DB.calibrations.forEach(function (c) {
+    if (c.attId !== attId || c.t > t) return;
+    if (!best || c.t > best.t) best = c;
+  });
+  return best;
+}
+function calsOf(attId) {
+  return DB.calibrations.filter(function (c) { return c.attId === attId; })
+    .sort(function (a, b) { return a.t - b.t; });
+}
+
+/* ===================== 換算と品質 ===================== */
+function slopeAt(k, tempC) {
+  var cv = DB.conv, s = cv[k].slope;
+  if (cv.tempComp && tempC !== null && isFinite(tempC)) s = s * (tempC + 273.15) / (cv.tCal + 273.15);
+  return s;
+}
+function gammaF(z, I) { var sq = Math.sqrt(I);
+  return Math.pow(10, -0.509 * z * z * (sq / (1 + sq) - 0.3 * I)); }
+function convert(m) {
+  var cv = DB.conv, out = {};
+  CH.forEach(function (k) {
+    var e = m.e[k];
+    if (e === null || e === undefined) { out[k] = null; return; }
+    var s = slopeAt(k, m.temp);
+    if (!s) { out[k] = null; return; }
+    out[k] = (k === "ph") ? (e - cv.ph.e0) / s : Math.pow(10, (e - cv[k].e0) / s);
+  });
+  if (cv.activity === "davies" && out.na !== null) {
+    var I = (out.na / 1000) * 1.15;
+    if (I > 0) {
+      out.na = out.na / gammaF(1, I);
+      if (out.ca !== null) out.ca = out.ca / gammaF(2, I);
+    }
+  }
+  return out;
+}
+function qualitySeries(list) {
+  var q = DB.qual, gapMs = q.intervalMin * q.gapFactor * 60000;
+  return list.map(function (m, i) {
+    var f = (m.flags || []).slice(), prev = i > 0 ? list[i - 1] : null;
+    if (prev && (m.t - prev.t) > gapMs) f.push("gap_before");
+    if (m.temp === null || m.temp < q.tMin || m.temp > q.tMax) f.push("temp_range");
+    if (prev) {
+      var dm = (m.t - prev.t) / 60000;
+      if (dm > 0) {
+        var worst = 0;
+        CH.forEach(function (k) {
+          if (m.e[k] !== null && prev.e[k] !== null) worst = Math.max(worst, Math.abs(m.e[k] - prev.e[k]) / dm);
+        });
+        if (worst > q.unstableMvPerMin) f.push("unstable");
+      }
+    }
+    var cal = calAt(m.attId, m.t);
+    if (!cal) f.push("no_cal");
+    else if ((m.t - cal.t) > q.calValidH * 3600000) f.push("cal_expired");
+    var blocking = f.filter(function (x) { return BLOCKING.indexOf(x) >= 0; });
+    return { flags: f, ok: blocking.length === 0, gap: f.indexOf("gap_before") >= 0 };
+  });
+}
+
+/* ===================== ナビ ===================== */
+var curView = "home";
+function buildTabs() {
+  $("tabs").innerHTML = TABS.map(function (t) {
+    return '<button data-v="' + t[0] + '">' + esc(t[1]) + "</button>";
+  }).join("");
+  $("tabs").querySelectorAll("button").forEach(function (b) {
+    b.onclick = function () { go(b.dataset.v); };
+  });
+}
+function go(v) {
+  curView = v;
+  document.querySelectorAll(".view").forEach(function (s) { s.classList.remove("on"); });
+  $("v-" + v).classList.add("on");
+  $("tabs").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
+  $("main").scrollTop = 0;
+  render();
+}
+$("btnSettings").onclick = function () { go("settings"); };
+
+/* ===================== 区分 ===================== */
+$("dsBtn").onclick = async function () {
+  var toDemo = ds() === "measured";
+  var r = await askConfirm(toDemo ? "デモ区分に切り替え" : "実測区分に戻す",
+    toDemo ? "デモ区分の値はすべて説明用の作り物です。実測とは別系統で、同じグラフには混ざりません。"
+           : "実測区分に戻ります。", "切り替える");
+  if (!r) return;
+  setDs(toDemo ? "demo" : "measured");
+};
+function setDs(v) {
+  DB.__ds = v;
+  document.body.classList.toggle("demo", v === "demo");
+  $("dsBtn").className = "tbtn" + (v === "demo" ? " demo" : "");
+  $("dsBtn").textContent = "区分: " + (v === "demo" ? "デモ" : "実測");
+  $("stDs").className = v === "demo" ? "demo" : "";
+  $("stDs").textContent = "区分: " + (v === "demo" ? "デモ（作り物）" : "実測");
+  chartView = null;
+  render();
+}
+
+/* ===================== 概要 ===================== */
+function rd(items) {
+  return items.map(function (it) {
+    return "<div><span>" + esc(it[1]) + "</span><b" + (it[2] ? ' class="sm"' : "") + ">" +
+      esc(it[0]) + "</b></div>";
+  }).join("");
+}
+function renderHome() {
+  var an = DB.animals.filter(inDs), at = DB.attachments.filter(inDs);
+  var ms = DB.measurements.filter(inDs);
+  var ok = 0, bad = 0;
+  at.forEach(function (t) { qualitySeries(measOf(t.id)).forEach(function (x) { x.ok ? ok++ : bad++; }); });
+  $("homeRd").innerHTML = rd([[an.length, "個体"], [at.length, "装着"], [ms.length, "測定点"],
+    [ok, "品質良好"], [bad, "品質不良"]]);
+  $("homeDsTag").innerHTML = ds() === "demo" ? '<span class="tag warn">デモ</span>' : '<span class="tag">実測</span>';
+  var demoN = DB.measurements.filter(function (m) { return m.ds === "demo"; }).length;
+  var realN = DB.measurements.filter(function (m) { return m.ds === "measured"; }).length;
+  $("homeDs").textContent = ds() === "demo"
+    ? "デモ区分を表示中。実測は別に " + realN + " 点あります。"
+    : "実測区分を表示中。デモは別に " + demoN + " 点あり、混ざりません。";
+
+  var steps = [];
+  if (!an.length) steps.push(["1", "個体を登録する", "個体識別番号 10 桁", "animals"]);
+  else if (!at.length) steps.push(["1", "装着を登録する", "デバイスと個体を結びつける", "animals"]);
+  else if (!ms.length) steps.push(["1", "測定データを取り込む", "耳標に BLE でつないで吸い上げる", "import"]);
+  else if (!calsOf(at[0].id).length) steps.push(["1", "較正を記録する", "較正が無い間は換算値が出ない", "animals"]);
+  else steps.push(["1", "牛群のようすを見る", "手当てが要る個体を先に出す", "herd"]);
+  steps.push(["2", "推移を確認する", "欠測と品質を確かめる", "series"]);
+  $("homeNext").innerHTML = tbl([["#", 0], ["手順", 0], ["内容", 0], ["", 0]],
+    steps.map(function (s) {
+      return ['<span class="mono">' + s[0] + "</span>", "<b>" + esc(s[1]) + "</b>",
+        '<span class="sub">' + esc(s[2]) + "</span>",
+        '<button class="btn" data-go="' + s[3] + '">開く</button>'];
+    }), "");
+  $("homeNext").querySelectorAll("[data-go]").forEach(function (el) {
+    el.onclick = function () { go(el.dataset.go); };
+  });
+
+  var checks = [
+    ["測定を取り込んで牛群の一覧に出せる", ms.length > 0],
+    ["欠測が補間されずに描画される", true],
+    ["デモに恒久表示があり出力に区分列が入る", true],
+    ["画面文言に用語辞書の語が含まれない", null],
+    ["個体識別番号が併記される", an.length > 0]
+  ];
+  $("homeAccept").innerHTML = tbl([["受入基準", 0], ["状態", 0]],
+    checks.map(function (c) {
+      var t = c[1] === true ? '<span class="tag ok">満たす</span>'
+        : c[1] === false ? '<span class="tag warn">データ待ち</span>'
+          : '<span class="tag">点検で確認</span>';
+      return [esc(c[0]), t];
+    }), "");
+}
+
+/* ===================== 個体・デバイス・装着 ===================== */
+$("addAni").onclick = async function () {
+  var r = await askForm("個体を追加", [
+    { k: "aid", label: "個体識別番号（10 桁・法定）", inputmode: "numeric", placeholder: "1234567890" },
+    { k: "name", label: "牧場内呼称", placeholder: "42番" },
+    { k: "parity", label: "産次", type: "number", inputmode: "numeric" },
+    { k: "due", label: "分娩予定日", type: "date" },
+    { k: "calved", label: "分娩実績日時", type: "datetime-local" }
+  ]);
+  if (!r) return;
+  if (!/^\d{10}$/.test(r.aid.trim())) { toast("個体識別番号は 10 桁の数字です", "bad"); return; }
+  if (DB.animals.some(function (a) { return a.ds === ds() && a.aid === r.aid.trim(); })) {
+    toast("同じ番号が登録済みです", "bad"); return; }
+  DB.animals.push({ id: newId(), ds: ds(), aid: r.aid.trim(), name: r.name.trim(),
+    parity: num(r.parity), due: parseLocal(r.due), calved: parseLocal(r.calved) });
+  save(); render(); toast("個体を登録しました", "ok");
+};
+$("addDev").onclick = async function () {
+  var r = await askForm("デバイスを追加", [
+    { k: "devId", label: "デバイス ID", placeholder: "MMR-0398" },
+    { k: "lot", label: "製造ロット / 基板" },
+    { k: "cart", label: "カートリッジ ID / ロット" }
+  ]);
+  if (!r) return;
+  if (!r.devId.trim()) { toast("デバイス ID を入れてください", "bad"); return; }
+  DB.devices.push({ id: newId(), ds: ds(), devId: r.devId.trim(), lot: r.lot.trim(), cart: r.cart.trim() });
+  save(); render(); toast("デバイスを登録しました", "ok");
+};
+$("addAtt").onclick = async function () {
+  var an = DB.animals.filter(inDs), dv = DB.devices.filter(inDs);
+  if (!an.length || !dv.length) { toast("先に個体とデバイスを登録してください", "bad"); return; }
+  var r = await askForm("装着を登録", [
+    { k: "dev", label: "デバイス", type: "select", options: dv.map(function (d) { return [d.id, d.devId]; }) },
+    { k: "ani", label: "個体", type: "select", options: an.map(function (a) { return [a.id, a.aid + "（" + (a.name || "") + "）"]; }) },
+    { k: "start", label: "装着開始", type: "datetime-local", value: isoLocal(Date.now()) },
+    { k: "end", label: "装着終了（空欄可）", type: "datetime-local" },
+    { k: "side", label: "装着部位", type: "select", options: [["left", "左耳"], ["right", "右耳"]] },
+    { k: "angle", label: "刺入角度 (0-359°)", type: "number", inputmode: "numeric", value: 0 },
+    { k: "depth", label: "刺入深さ (mm)", type: "number", step: "0.1", inputmode: "decimal" },
+    { k: "shave", label: "剃毛", type: "select", options: [["yes", "実施"], ["no", "未実施"]] },
+    { k: "envT", label: "環境温度 (℃)", type: "number", step: "0.1", inputmode: "decimal" },
+    { k: "envH", label: "環境湿度 (%)", type: "number", inputmode: "numeric" },
+    { k: "operator", label: "実施者" }
+  ]);
+  if (!r) return;
+  if (!r.start) { toast("装着開始は必須です", "bad"); return; }
+  DB.attachments.push({ id: newId(), ds: ds(), deviceId: parseInt(r.dev, 10), animalId: parseInt(r.ani, 10),
+    start: parseLocal(r.start), end: parseLocal(r.end), side: r.side, angle: num(r.angle),
+    depth: num(r.depth), shave: r.shave, envT: num(r.envT), envH: num(r.envH),
+    operator: r.operator.trim(), note: "" });
+  save(); render(); toast("装着を登録しました", "ok");
+};
+
+function renderAnimals() {
+  var an = DB.animals.filter(inDs);
+  $("aniCount").textContent = an.length + " 件";
+  $("aniTbl").innerHTML = tbl(
+    [["個体識別番号", 0], ["呼称", 0], ["産次", 1], ["分娩予定", 0], ["分娩実績", 0], ["装着", 1], ["", 0]],
+    an.map(function (a) {
+      var n = DB.attachments.filter(function (t) { return t.animalId === a.id; }).length;
+      return ['<span class="mono">' + esc(a.aid) + "</span>", esc(a.name || ""),
+        a.parity === null || a.parity === undefined ? "" : a.parity,
+        a.due ? fmtT(a.due).slice(0, 10) : "", a.calved ? fmtShort(a.calved) : "", n,
+        '<button class="btn dgr" data-dela="' + a.id + '">削除</button>'];
+    }), "個体が未登録です");
+  $("aniTbl").querySelectorAll("[data-dela]").forEach(function (el) {
+    el.onclick = function () { delAnimal(parseInt(el.dataset.dela, 10)); };
+  });
+
+  var dv = DB.devices.filter(inDs);
+  $("devCount").textContent = dv.length + " 件";
+  $("devTbl").innerHTML = tbl([["デバイス ID", 0], ["ロット / 基板", 0], ["カートリッジ", 0], ["", 0]],
+    dv.map(function (d) {
+      return ['<span class="mono">' + esc(d.devId) + "</span>", esc(d.lot || ""), esc(d.cart || ""),
+        '<button class="btn dgr" data-deld="' + d.id + '">削除</button>'];
+    }), "デバイスが未登録です");
+  $("devTbl").querySelectorAll("[data-deld]").forEach(function (el) {
+    el.onclick = function () { delDevice(parseInt(el.dataset.deld, 10)); };
+  });
+
+  var at = DB.attachments.filter(inDs);
+  $("attCount").textContent = at.length + " 件";
+  $("attTbl").innerHTML = tbl(
+    [["デバイス", 0], ["個体識別番号", 0], ["開始", 0], ["終了", 0], ["部位/角度", 0],
+      ["測定点", 1], ["較正", 0], ["", 0]],
+    at.map(function (t) {
+      var a = animalById(t.animalId), d = deviceById(t.deviceId);
+      var n = DB.measurements.filter(function (m) { return m.attId === t.id; }).length;
+      var cs = calsOf(t.id);
+      return ['<span class="mono">' + esc(d ? d.devId : "?") + "</span>",
+        '<span class="mono">' + esc(a ? a.aid : "?") + "</span>",
+        fmtShort(t.start), t.end ? fmtShort(t.end) : '<span class="sub">継続中</span>',
+        (t.side === "left" ? "左" : "右") + " / " + (t.angle || 0) + "°", n,
+        cs.length ? '<span class="tag ok">' + cs.length + " 件</span>" : '<span class="tag warn">なし</span>',
+        '<button class="btn" data-cal="' + t.id + '">較正記録</button> ' +
+        '<button class="btn dgr" data-delt="' + t.id + '">削除</button>'];
+    }), "装着が未登録です。取り込みの前に登録してください");
+  $("attTbl").querySelectorAll("[data-cal]").forEach(function (el) {
+    el.onclick = function () { addCal(parseInt(el.dataset.cal, 10)); };
+  });
+  $("attTbl").querySelectorAll("[data-delt]").forEach(function (el) {
+    el.onclick = function () { delAtt(parseInt(el.dataset.delt, 10)); };
+  });
+}
+async function delAnimal(id) {
+  var ok = await askConfirm("個体を削除", "関連する装着・測定・較正もまとめて消えます。", "削除する", true);
+  if (!ok) return;
+  var atts = DB.attachments.filter(function (x) { return x.animalId === id; }).map(function (x) { return x.id; });
+  DB.measurements = DB.measurements.filter(function (m) { return atts.indexOf(m.attId) < 0; });
+  DB.calibrations = DB.calibrations.filter(function (c) { return atts.indexOf(c.attId) < 0; });
+  DB.attachments = DB.attachments.filter(function (x) { return x.animalId !== id; });
+  DB.refs = DB.refs.filter(function (r) { return r.animalId !== id; });
+  DB.animals = DB.animals.filter(function (x) { return x.id !== id; });
+  save(); render(); toast("削除しました");
+}
+async function delDevice(id) {
+  if (DB.attachments.some(function (x) { return x.deviceId === id; })) {
+    toast("このデバイスを使った装着があるため削除できません", "bad"); return; }
+  var ok = await askConfirm("デバイスを削除", "", "削除する", true);
+  if (!ok) return;
+  DB.devices = DB.devices.filter(function (x) { return x.id !== id; });
+  save(); render(); toast("削除しました");
+}
+async function delAtt(id) {
+  var ok = await askConfirm("装着を削除", "この装着の測定データと較正記録も消えます。", "削除する", true);
+  if (!ok) return;
+  DB.measurements = DB.measurements.filter(function (m) { return m.attId !== id; });
+  DB.calibrations = DB.calibrations.filter(function (c) { return c.attId !== id; });
+  DB.attachments = DB.attachments.filter(function (x) { return x.id !== id; });
+  save(); render(); toast("削除しました");
+}
+async function addCal(attId) {
+  var t = attById(attId);
+  var r = await askForm("較正を記録", [
+    { k: "t", label: "較正を実施した時刻", type: "datetime-local", value: isoLocal(Date.now()) },
+    { k: "op", label: "実施者", value: t.operator || "" }
+  ], "記録する");
+  if (!r || !r.t) return;
+  DB.calibrations.push({ id: newId(), ds: t.ds, attId: attId, t: parseLocal(r.t),
+    convVersion: DB.conv.version, operator: r.op.trim() });
+  save(); render(); toast("較正を記録しました", "ok");
+}
+
+/* ===================== 取り込み（行パーサ） ===================== */
+var FIELDS = ["seq", "t_utc", "tick_ms", "e_ph_mv", "e_na_mv", "e_ca_mv", "temp_c", "batt_mv", "flags"];
+function ingestCsvText(text, attId, opt) {
+  var rows = parseCsv(text.trim());
+  if (rows.length < 2) return { added: 0, skipped: 0, err: "ヘッダ行とデータ行が必要です" };
+  var head = rows[0].map(function (h) { return h.trim(); });
+  var map = {};
+  FIELDS.forEach(function (f) { map[f] = head.indexOf(f); });
+  var body = rows.slice(1);
+  var get = function (r, k) { var i = map[k]; return i >= 0 ? (r[i] || "").trim() : ""; };
+  var mode = (opt && opt.timeMode) || (map.t_utc >= 0 ? "utc" : "anchor");
+  var t0 = opt && opt.t0, t1 = opt && opt.t1;
+  var ticks = [];
+  if (mode === "anchor") {
+    if (!t0) return { added: 0, skipped: 0, err: "先頭サンプルの実時刻が必要です" };
+    for (var i = 0; i < body.length; i++) {
+      var tk = num(get(body[i], "tick_ms"));
+      if (tk === null) return { added: 0, skipped: 0, err: "tick 列に読めない値があります" };
+      ticks.push(tk);
+    }
+  }
+  var tA = ticks.length ? ticks[0] : 0, tB = ticks.length ? ticks[ticks.length - 1] : 0;
+  var scale = (mode === "anchor" && t1 && tB > tA) ? (t1 - t0) / (tB - tA) : 1;
+  var seen = {};
+  DB.measurements.forEach(function (m) { if (m.attId === attId && m.seq !== null) seen[m.seq] = 1; });
+  var added = 0, skipped = 0, dup = 0;
+  body.forEach(function (r, idx) {
+    var t;
+    if (mode === "utc") { t = new Date(get(r, "t_utc")).getTime(); if (!isFinite(t)) { skipped++; return; } }
+    else t = Math.round(t0 + (ticks[idx] - tA) * scale);
+    var e = { ph: num(get(r, "e_ph_mv")), na: num(get(r, "e_na_mv")), ca: num(get(r, "e_ca_mv")) };
+    if (e.ph === null && e.na === null && e.ca === null) { skipped++; return; }
+    var sq = num(get(r, "seq"));
+    if (sq !== null && seen[sq]) { dup++; return; }
+    if (sq !== null) seen[sq] = 1;
+    var fl = get(r, "flags");
+    DB.measurements.push({
+      id: newId(), ds: ds(), attId: attId, t: t, seq: sq, e: e,
+      temp: num(get(r, "temp_c")), batt: num(get(r, "batt_mv")),
+      flags: fl ? fl.split(/[|;]/).map(function (s) { return s.trim(); }).filter(Boolean) : []
+    });
+    added++;
+  });
+  return { added: added, skipped: skipped, dup: dup, err: null };
+}
+
+/* ===================== BLE ===================== */
+var ble = { dev: null, rx: null, tx: null, buf: "", onLine: null, connected: false };
+function bleLog(s) { var el = $("bleLog"); el.classList.remove("hidden");
+  el.textContent += s + "\n"; el.scrollTop = el.scrollHeight; }
+function bleSupported() { return typeof navigator !== "undefined" && !!navigator.bluetooth; }
+function renderBle() {
+  var st = $("bleState"), bt = $("bleBtns"), tag = $("bleTag");
+  renderVolt();                       // 接続状態が変わるのはこの関数が呼ばれるときだけ
+  if (ble.connected) {
+    tag.innerHTML = '<span class="tag ok">接続中</span>';
+    st.innerHTML = '<div class="note">接続中: <span class="mono">' +
+      esc((ble.dev && ble.dev.name) || "デバイス") + '</span> <span id="battBadge"></span></div>';
+    renderBattery();
+    bt.innerHTML = '<button class="btn pri" id="bleGet">データを吸い上げる</button>' +
+      '<button class="btn" id="bleInfo">機器情報</button>' +
+      '<button class="btn" id="bleTime">時刻を合わせる</button>' +
+      '<button class="btn" id="bleSleep">今すぐ休止させる</button>' +
+      '<button class="btn dgr" id="bleDisc">切断</button>';
+    $("bleGet").onclick = bleFetchData;
+    $("bleInfo").onclick = function () { refreshInfo(); };
+    $("bleSleep").onclick = function () {
+      bleSend("SLEEP");
+      toast("休止を指示しました。再接続できれば復帰の確認になります", "ok");
+    };
+    $("bleTime").onclick = function () { bleSend("TIME " + Date.now()); };
+    $("bleDisc").onclick = function () {
+      try { ble.dev.gatt.disconnect(); } catch (e) {}
+      ble.connected = false; renderBle(); toast("切断しました");
+    };
+    return;
+  }
+  if (!bleSupported()) {
+    tag.innerHTML = '<span class="tag bad">使用不可</span>';
+    var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    st.innerHTML = '<div class="note warn"><b>この端末では BLE を直接使えません。</b><br>' +
+      (iOS ? "iOS の Safari は Web Bluetooth に対応していません。iPhone / iPad ではゲートウェイ経由を使ってください。"
+        : (!window.isSecureContext
+          ? "https または localhost でないため無効です。"
+          : "この端末またはブラウザが Web Bluetooth に対応していません。Chrome / Edge をお試しください。")) + "</div>";
+    bt.innerHTML = "";
+    return;
+  }
+  tag.innerHTML = '<span class="tag">未接続</span>';
+  st.innerHTML = '<p class="sub">既定では名前が <code>MMR-</code> で始まるか、広告に Nordic UART Service の ' +
+    'UUID を載せている機器だけを出します。見つからないときは「すべての機器」で電波が出ているかを確かめてください。</p>';
+  bt.innerHTML = '<button class="btn pri" id="bleConn">耳標に接続</button>' +
+    '<button class="btn" id="bleAll">すべての機器</button>';
+  $("bleConn").onclick = function () { bleConnect(false); };
+  $("bleAll").onclick = function () { bleConnect(true); };
+}
+/* 配信元と端末の条件を自己診断して、詰まったときに何をすればよいかを出す。
+   Android の Chrome は安全なコンテキストでないと Web Bluetooth を無効にするため、
+   平文 http で LAN 配信していると接続ボタンが使えない。 */
+function platformName() {
+  var ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "Android";
+  if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iOS";
+  return "PC";
+}
+function renderEnvGuide() {
+  var plat = platformName(), secure = window.isSecureContext, hasBle = bleSupported();
+  var httpsUrl = "https://" + location.hostname + ":8443" + location.pathname + location.search;
+
+  $("envTag").innerHTML = (secure && hasBle)
+    ? '<span class="tag ok">条件を満たす</span>'
+    : '<span class="tag warn">要対応</span>';
+  $("envDiag").innerHTML = tbl([["項目", 0], ["現在の状態", 0]], [
+    ["端末", plat],
+    ["配信元", '<span class="mono">' + esc(location.origin) + "</span>"],
+    ["安全なコンテキスト", secure ? '<span class="tag ok">はい</span>' : '<span class="tag bad">いいえ</span>'],
+    ["Web Bluetooth", hasBle ? '<span class="tag ok">利用可</span>' : '<span class="tag bad">利用不可</span>']
+  ], "");
+
+  if (secure && hasBle) {
+    $("envGuide").innerHTML = '<div class="note">この端末で耳標に直接つなげます。上の「耳標に接続」から進んでください。</div>';
+    return;
+  }
+  if (plat === "iOS") {
+    $("envGuide").innerHTML = '<div class="note warn">iOS の Safari は Web Bluetooth に対応しておらず、' +
+      'iOS のブラウザはすべて同じ描画エンジンを使うため Chrome を入れても同じです。' +
+      'iPhone / iPad では、ゲートウェイ経由か、PC / Android で吸い上げたデータの取り込みを使ってください。</div>';
+    return;
+  }
+  if (!secure) {
+    $("envGuide").innerHTML = '<div class="note warn">平文の http で配信されているため、ブラウザが ' +
+      'Web Bluetooth を無効にしています。アプリ側の不具合ではありません。次のいずれかで解決します。</div>' +
+      "<h3>方法 1 — https で配信する（推奨）</h3>" +
+      '<p class="sub">PC 側で <code>python .claude/https-server.py 8443</code> を起動し、この URL を開きます。' +
+      '自己署名証明書なので初回は警告が出ます。「詳細設定」→「アクセスする」で進めば Web Bluetooth が使えます。' +
+      '（証明書が信頼されないため、ホーム画面追加とオフライン起動は無効のままです）</p>' +
+      '<div class="note mono" style="word-break:break-all">' + esc(httpsUrl) + "</div>" +
+      "<h3>方法 2 — この配信元を安全とみなす設定にする</h3>" +
+      '<p class="sub">Android の Chrome で <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> を開き、' +
+      '下の配信元を入力して Enabled にし、Chrome を再起動します。平文のままホーム画面追加とオフライン起動も有効になります。' +
+      '開発用の設定なので、常用する端末では方法 1 か 3 を選んでください。</p>' +
+      '<div class="note mono" style="word-break:break-all">' + esc(location.origin) + "</div>" +
+      "<h3>方法 3 — USB のポート転送を使う</h3>" +
+      '<p class="sub">Android を USB でつなぎ、PC の Chrome で <code>chrome://inspect/#devices</code> の Port forwarding に ' +
+      '<code>8753 → localhost:8753</code> を登録します。電話側は <code>http://localhost:8753/mamoaru_app/index.html</code> ' +
+      'として開くので、証明書もフラグも要らず、すべての機能が有効になります。USB デバッグを有効にしておく必要があります。</p>';
+    return;
+  }
+  $("envGuide").innerHTML = '<div class="note warn">このブラウザは Web Bluetooth に対応していません。' +
+    'Android では Chrome、PC では Chrome か Edge をお使いください。</div>';
+}
+
+async function bleConnect(showAll) {
+  try {
+    bleLog(showAll ? "すべての機器を走査しています..." : "条件に合う機器を探しています...");
+    ble.dev = await navigator.bluetooth.requestDevice(showAll
+      ? { acceptAllDevices: true, optionalServices: [NUS] }
+      : { filters: [{ namePrefix: "MMR" }, { services: [NUS] }], optionalServices: [NUS] });
+    ble.dev.addEventListener("gattserverdisconnected", function () {
+      ble.connected = false; renderBle(); toast("切断されました", "bad");
+    });
+    bleLog("接続中: " + (ble.dev.name || "(名前なし)") + " / id=" + ble.dev.id);
+    var server = await ble.dev.gatt.connect();
+    var svc;
+    try { svc = await server.getPrimaryService(NUS); }
+    catch (e2) {
+      bleLog("この機器は Nordic UART Service を持っていません");
+      throw new Error("接続はできましたが、この機器は Nordic UART Service を持っていません。");
+    }
+    ble.rx = await svc.getCharacteristic(NUS_RX);
+    ble.tx = await svc.getCharacteristic(NUS_TX);
+    await ble.tx.startNotifications();
+    ble.tx.addEventListener("characteristicvaluechanged", function (ev) {
+      ble.buf += new TextDecoder().decode(ev.target.value);
+      var parts = ble.buf.split("\n");
+      ble.buf = parts.pop();
+      parts.forEach(function (line) {
+        if (ble.onLine) ble.onLine(line.trim()); else bleLog("< " + line.trim());
+      });
+    });
+    ble.connected = true; renderBle(); toast("接続しました", "ok");
+    refreshInfo();
+  } catch (e) {
+    var msg = e.message;
+    if (e.name === "NotFoundError") {
+      msg = "条件に合う機器が見つからないか、選択がキャンセルされました。USB でつないでいるだけでは出てきません。"
+        + "耳標側で BLE の広告を出すファームウェアが動いているか確認してください。";
+    } else if (e.name === "SecurityError") {
+      msg = "この配信元では Web Bluetooth が使えません（https か localhost が必要です）。";
+    } else if (e.name === "NetworkError") {
+      msg = "接続に失敗しました。機器が広告を止めている、または他のアプリが掴んでいる可能性があります。";
+    }
+    bleLog("失敗: " + e.name + " / " + e.message);
+    $("iPreview").innerHTML = '<div class="note warn">' + esc(msg) + "</div>";
+    toast("接続できませんでした", "bad");
+  }
+}
+async function bleSend(cmd, quiet) {
+  if (!ble.rx) return;
+  if (!quiet) bleLog("> " + cmd);
+  var data = new TextEncoder().encode(cmd + "\n");
+  for (var i = 0; i < data.length; i += 20) {
+    var chunk = data.slice(i, i + 20);
+    if (ble.rx.writeValueWithoutResponse) await ble.rx.writeValueWithoutResponse(chunk);
+    else await ble.rx.writeValue(chunk);
+  }
+}
+/* 受信行の割り込み口は ble.onLine 一つしかない。後から始まった要求が先の要求の
+   handler を上書きすると、先の要求のタイムアウトが後の要求の handler を消してしまう。
+   自分が置いた handler のときだけ外す。 */
+function bleRelease(handler) { if (ble.onLine === handler) ble.onLine = null; }
+
+function collectGet(sendFn) {
+  return new Promise(function (resolve, reject) {
+    if (ble.onLine) { reject(new Error("他の通信中です")); return; }
+    var lines = [], done = false, handler;
+    var timer = setTimeout(function () {
+      if (done) return; done = true; bleRelease(handler);
+      reject(new Error("応答がありません（タイムアウト）"));
+    }, 30000);
+    handler = function (line) {
+      if (!line) return;
+      bleLog("< " + line);
+      if (/^END\b/.test(line)) { done = true; clearTimeout(timer); bleRelease(handler); resolve(lines.join("\n")); return; }
+      if (/^ERR\b/.test(line)) { done = true; clearTimeout(timer); bleRelease(handler); reject(new Error(line)); return; }
+      lines.push(line);
+    };
+    ble.onLine = handler;
+    sendFn();
+  });
+}
+/* 1 行だけ返るコマンド（INFO・VOLT）を送って、その行を受け取る。 */
+function bleAskLine(cmd, re, ms, quiet) {
+  return new Promise(function (resolve, reject) {
+    if (ble.onLine) { reject(new Error("他の通信中です")); return; }
+    var done = false, handler;
+    function fail(e) { if (done) return; done = true; clearTimeout(timer); bleRelease(handler); reject(e); }
+    var timer = setTimeout(function () { fail(new Error("応答がありません（タイムアウト）")); }, ms || 4000);
+    handler = function (line) {
+      if (!line) return;
+      var mine = re.test(line);
+      if (!quiet || !mine) bleLog("< " + line);   // 静かな要求でも、想定外の行は記録に残す
+      if (mine) { done = true; clearTimeout(timer); bleRelease(handler); resolve(line); return; }
+      if (/^ERR\b/.test(line)) fail(new Error(line));
+    };
+    ble.onLine = handler;
+    bleSend(cmd, quiet).catch(fail);
+  });
+}
+/* "VOLT tick=12 ch1=1650.00 ..." を { tick:"12", ch1:"1650.00", ... } にする */
+function kvParse(line) {
+  var o = {};
+  String(line).split(/\s+/).forEach(function (tok) {
+    var i = tok.indexOf("=");
+    if (i > 0) o[tok.slice(0, i)] = tok.slice(i + 1);
+  });
+  return o;
+}
+
+/* ===================== 電池残量 =====================
+   INFO（接続時・「機器情報」クリック時）と VOLT（電圧モニタが動いている間は 1 秒おき）の
+   どちらの応答にも batt=<mV> が乗っているので、両方から拾って同じ表示を更新する。
+   ここで保存はしない・測定データにも入らない。今この瞬間の目安を出すだけ。 */
+var batt = { mv: null, at: null };
+
+// 1 セル LiPo の無負荷時の電圧を目安にした概算表。実測校正はしていないので「約」表記にする。
+var BATT_CURVE = [
+  [4200, 100], [4060, 90], [3980, 80], [3920, 70], [3870, 60],
+  [3820, 50], [3790, 40], [3770, 30], [3740, 20], [3680, 10], [3450, 5], [3000, 0]
+];
+var BATT_MIN_PLAUSIBLE_MV = 2500;   // これより低ければ電池が付いていない可能性が高いとみなす
+var BATT_MAX_PLAUSIBLE_MV = 4300;   // これより高ければ想定外（誤配線・読み取り異常）とみなす
+
+function battPercent(mv) {
+  if (mv === null || mv < BATT_MIN_PLAUSIBLE_MV || mv > BATT_MAX_PLAUSIBLE_MV) return null;
+  var c = BATT_CURVE;
+  if (mv >= c[0][0]) return 100;
+  if (mv <= c[c.length - 1][0]) return 0;
+  for (var i = 0; i < c.length - 1; i++) {
+    var hi = c[i], lo = c[i + 1];
+    if (mv <= hi[0] && mv >= lo[0]) {
+      var t = (mv - lo[0]) / (hi[0] - lo[0]);
+      return Math.round(lo[1] + t * (hi[1] - lo[1]));
+    }
+  }
+  return null;
+}
+function battBadgeHtml() {
+  if (batt.mv === null) return '<span class="tag">電池 —</span>';
+  var v = (batt.mv / 1000).toFixed(2) + "V", pct = battPercent(batt.mv);
+  if (pct === null) return '<span class="tag warn">電池 ' + esc(v) + '（電池が無いか想定外の値）</span>';
+  var cls = pct <= 15 ? "bad" : (pct <= 35 ? "warn" : "ok");
+  return '<span class="tag ' + cls + '">電池 約' + pct + "%（" + esc(v) + "）</span>";
+}
+function renderBattery() {
+  var el = $("battBadge");
+  if (el) el.innerHTML = battBadgeHtml();
+}
+function setBatt(mv) {
+  if (mv === null || mv === undefined || !isFinite(mv)) return;
+  batt.mv = mv; batt.at = Date.now();
+  renderBattery();
+}
+/* 接続直後・「機器情報」クリック時に INFO を取りに行き、電池残量とモニタ用のピン名を拾う。
+   失敗しても致命的ではない（ログにエラーが残るだけ）ので黙って諦める。 */
+async function refreshInfo() {
+  try {
+    var kv = kvParse(await bleAskLine("INFO", /^INFO\b/, 4000, false));
+    if (kv.pins && !volt.pins) volt.pins = kv.pins.split("/").slice(0, 3);
+    if (kv.batt) setBatt(num(kv.batt));
+  } catch (e) { /* 出なくても他の機能に影響しない */ }
+}
+async function bleFetchDataFor(attId, quiet) {
+  if (!attId) { if (!quiet) toast("取り込み先の装着を選んでください", "bad"); return; }
+  if (!ble.connected) { if (!quiet) toast("先にBLE接続してください", "bad"); return; }
+  var last = lastSeqOf(attId);
+  var resume = volt.on;                 // 吸い上げの間はモニタを止めて回線を空ける
+  if (resume) { voltStop(); renderVolt(); }
+  // voltStop()は次回以降のポーリングを止めるだけで、送信済みで応答待ち中のVOLTが
+  // 残っている場合がある。ble.onLineが空くまで少し待ってから吸い上げを始める。
+  for (var w = 0; ble.onLine && w < 20; w++) { await new Promise(function (r) { setTimeout(r, 100); }); }
+  try {
+    if (!quiet) toast("吸い上げています...");
+    var text = await collectGet(function () { bleSend("GET " + last); });
+    applyStream(text, attId, "BLE", quiet);
+  } catch (e) { if (!quiet) toast(e.message, "bad"); bleLog("失敗: " + e.message); }
+  finally { if (resume && ble.connected) voltStart(); }
+}
+async function bleFetchData() {
+  await bleFetchDataFor(parseInt($("iAtt").value, 10));
+}
+function applyStream(text, attId, src, quiet) {
+  var res = ingestCsvText(text, attId, { timeMode: "anchor", t0: Date.now() - estimateSpan(text) });
+  if (res.err) res = ingestCsvText(text, attId, { timeMode: "utc" });
+  if (res.err) { if (!quiet) toast(res.err, "bad"); return; }
+  save(); render();
+  if (res.added && ble.connected) bleSend("ACK " + lastSeqOf(attId));
+  if (quiet) return;                     // 自動更新中はトースト連発を避け、静かに反映するだけ
+  $("iPreview").innerHTML = '<div class="note">' + esc(src) + " から " + res.added + " 点を追加、" +
+    (res.dup || 0) + " 点は取得済み、" + res.skipped + " 行を読み飛ばしました。区分は「" +
+    (ds() === "demo" ? "デモ" : "実測") + "」です。</div>";
+  toast(src + " から " + res.added + " 点を取り込みました", "ok");
+}
+function estimateSpan(text) {
+  var rows = parseCsv(text.trim());
+  if (rows.length < 3) return 0;
+  var h = rows[0].map(function (x) { return x.trim(); }), i = h.indexOf("tick_ms");
+  if (i < 0) return 0;
+  var a = num(rows[1][i]), b = num(rows[rows.length - 1][i]);
+  return (a !== null && b !== null) ? Math.max(0, b - a) : 0;
+}
+function lastSeqOf(attId) {
+  var last = 0;
+  DB.measurements.forEach(function (m) { if (m.attId === attId && m.seq !== null && m.seq > last) last = m.seq; });
+  return last;
+}
+
+/* ===================== 電圧モニタ =====================
+   耳標の 3 本のアナログピンにかかっている電圧を 1 秒おきに読んで出す。
+   VOLT は蓄積されたレコードではなく「今の値」を返すコマンドで、ここで読んだ値は
+   測定データにも保存先にも入らない。生電位が正本という約束（FR-B01）は崩さない。
+   配線と電源を確かめるためのテスターであって、測定の経路ではない。 */
+// 目盛りは機器が INFO/VOLT で申告する mode= と fs= に従う。
+//   mode=diff … RE 電極を基準にした差動。負にも振れるので中央が 0、片側 fs mV
+//   mode=se   … GND 基準の単極性。負は出ないので左端が 0、右端が fs mV
+// 申告しない古いファームは従来どおり差動±1.2V とみなす。
+var VOLT_FS_MV = 1200;                 // 申告が無いときの既定（差動±1.2V）
+var VOLT_MS    = 1000;                 // 読み直す間隔
+var volt = { on: false, timer: null, busy: false, pins: null, last: null, err: null,
+             mode: null, fs: null };
+
+function voltFs()   { return volt.fs || VOLT_FS_MV; }
+function voltIsSe() { return volt.mode === "se"; }
+function voltNoteMode() {
+  return voltIsSe()
+    ? "目盛りは 0〜" + (voltFs() / 1000).toFixed(1) + " V（GND 基準の実電圧）"
+    : "目盛りは ±" + (voltFs() / 1000).toFixed(1) + " V（中央が0、REに対する電位差）";
+}
+
+function voltPins() {                  // 古いファームは INFO に pins= を出さない
+  var p = volt.pins || [];             // 申告があればそれを優先し、無ければ想定の配線で埋める
+  return WIRING.ch.map(function (c, i) { return p[i] || c.label; });
+}
+function voltStop() {
+  volt.on = false;
+  if (volt.timer) { clearInterval(volt.timer); volt.timer = null; }
+}
+async function voltStart() {
+  if (!ble.connected || volt.on) return;
+  volt.on = true;                      // 多重起動防止のガードは await の前に即座に立てる
+  renderVolt();
+  volt.err = null;
+  if (!volt.pins) {                    // 表示に使うピン名を機器から貰う
+    try {
+      var kv = kvParse(await bleAskLine("INFO", /^INFO\b/, 4000, false));
+      if (kv.pins) volt.pins = kv.pins.split("/").slice(0, 3);
+      if (kv.mode) volt.mode = kv.mode;
+      if (kv.fs)   volt.fs   = num(kv.fs);
+    } catch (e) { /* 名前が取れなくても ch1/ch2/ch3 で続けられる */ }
+  }
+  if (!volt.on) return;                // await 中に「止める」が押されていたら何もしない
+  voltPoll();
+  if (volt.timer) clearInterval(volt.timer);   // 念のため、既存タイマーがあれば必ず消してから作る
+  volt.timer = setInterval(function () { if (volt.on) voltPoll(); }, VOLT_MS);
+}
+async function voltPoll() {
+  if (!ble.connected || volt.busy) return;
+  if (ble.onLine) return;              // 吸い上げなど他の通信を優先し、この回は飛ばす
+  volt.busy = true;
+  try {
+    var kv = kvParse(await bleAskLine("VOLT", /^VOLT\b/, 4000, true));
+    if (kv.mode) volt.mode = kv.mode;   // INFO を取り損ねていてもここで拾える
+    if (kv.fs)   volt.fs   = num(kv.fs);
+    volt.last = {
+      at: Date.now(),
+      ch: [num(kv.ch1), num(kv.ch2), num(kv.ch3)],
+      temp: num(kv.temp),
+      raw: /no_frontend/.test(kv.flags || "")
+    };
+    volt.err = null;
+    if (kv.batt) setBatt(num(kv.batt));   // 電圧モニタが動いている間は電池表示もついでに新しくする
+    voltPaint();
+    dmTick();                             // デモタブは同じ 1 回の VOLT に相乗りする
+  } catch (e) {
+    volt.err = /unknown command/i.test(e.message)
+      ? "この耳標のファームウェアは VOLT に対応していません。firmware_arduino を書き込み直してください。"
+      : e.message;
+    voltStop();
+    renderVolt();
+  } finally {
+    volt.busy = false;
+  }
+}
+function renderVolt() {
+  var tag = $("voltTag"), bt = $("voltBtns"), rdEl = $("voltRd");
+  if (!ble.connected) {
+    voltStop();
+    volt.pins = null; volt.last = null;          // 次は別の機器かもしれない
+    volt.mode = null; volt.fs = null;            // 目盛りの申告も機器ごとに取り直す
+    batt.mv = null; batt.at = null;
+    tag.innerHTML = '<span class="tag">未接続</span>';
+    bt.innerHTML = "";
+    rdEl.innerHTML = ""; rdEl.removeAttribute("data-pins");
+    $("voltNote").innerHTML = '<div class="note">耳標に接続すると読めます。</div>';
+    return;
+  }
+  tag.innerHTML = volt.on ? '<span class="tag ok">計測中</span>' : '<span class="tag">停止中</span>';
+  bt.innerHTML = (volt.on
+    ? '<button class="btn dgr" id="voltHalt">止める</button>'
+    : '<button class="btn pri" id="voltGo">計測を始める</button>') +
+    '<button class="btn" id="voltOne">1 回だけ読む</button>';
+  if (volt.on) $("voltHalt").onclick = function () { voltStop(); renderVolt(); };
+  else $("voltGo").onclick = voltStart;
+  $("voltOne").onclick = function () { voltPoll(); };
+  voltPaint();
+}
+function voltPaint() {
+  var rdEl = $("voltRd"), names = voltPins();
+  var se = voltIsSe(), fs = voltFs();
+  var zeroPct = se ? 0 : 50;                      // 0mV を目盛りのどこに置くか
+  var key = names.join("/") + "|" + (se ? "se" : "diff");
+  if (rdEl.getAttribute("data-pins") !== key) {   // ピン名か基準の取り方が変わったときだけ組み直す
+    rdEl.setAttribute("data-pins", key);
+    rdEl.innerHTML = names.map(function (nm, i) {
+      return '<div class="vrow"><span class="nm">' + esc(nm) + "</span>" +
+        '<span class="bar"><b class="zero" style="left:' + zeroPct + '%"></b>' +
+        '<i id="vb' + i + '" style="width:0;left:' + zeroPct + '%;background:var(--ch' + (i + 1) + ')"></i></span>' +
+        '<span class="val" id="vv' + i + '">— <small>mV</small></span></div>';
+    }).join("");
+  }
+  var v = volt.last;
+  for (var i = 0; i < 3; i++) {
+    var mv = v ? v.ch[i] : null;
+    var bar = $("vb" + i);
+    if (se) {
+      // 0mV が左端、fs が右端。負は出ない想定なので 0 で止める
+      var w = (mv === null) ? 0 : Math.max(0, Math.min(100, mv / fs * 100));
+      bar.style.left = "0"; bar.style.width = w.toFixed(1) + "%";
+    } else {
+      // 中央(50%)が0mV。半値幅(=fs)を50%分に割り当て、符号に応じて左右どちらかへ伸ばす
+      var half = (mv === null) ? 0 : Math.max(-50, Math.min(50, mv / fs * 50));
+      if (half >= 0) { bar.style.left = "50%"; bar.style.width = half.toFixed(1) + "%"; }
+      else { bar.style.left = (50 + half).toFixed(1) + "%"; bar.style.width = (-half).toFixed(1) + "%"; }
+    }
+    $("vv" + i).innerHTML = (mv === null ? "—" : esc(mv.toFixed(1))) + " <small>mV</small>";
+  }
+  var note = volt.err ? '<div class="note warn">' + esc(volt.err) + "</div>" : "";
+  if (v) {
+    note += '<p class="sub" style="margin:6px 0 0">' + voltNoteMode() +
+      (v.temp === null ? "" : " ／ 基板温度 " + v.temp.toFixed(2) + " ℃") +
+      " ／ " + esc(fmtTs(v.at)) + " 時点</p>";
+    if (v.raw) {
+      note += '<p class="sub" style="margin:2px 0 0">ADC がピンで読んだ電圧そのものです。' +
+        "電極電位ではないため、この値から換算値は出しません。</p>";
+    }
+  }
+  $("voltNote").innerHTML = note;
+}
+
+/* ===================== デモ =====================
+   狙い: pH / Na+ / Ca2+ の 3 つをまとめて出し、しきい値を越えた項目だけを
+   その場で切り替えて警報を出して見せる。
+
+   通信は書いていない。電圧モニタの voltPoll() が 1 秒ごとに投げている VOLT の応答に
+   dmTick() で相乗りするだけなので、接続・再接続・エラー処理は既存のものがそのまま効く。
+   VOLT は蓄積に関与せず seq も進めないため、耳標に溜まった測定レコードは変わらない
+   （測定として残すものは GET だけを通す — 要件定義書 FR-B01）。
+
+   状態の呼び名はここの 1 か所だけで決まる。「異常」「正常」は用語辞書（FR-H01）の
+   禁止語で、設定タブの自己点検に引っかかるため使っていない。 */
+var DM_WORD = { ok: "平常", ng: "注意" };
+
+var DM_PLOT_SEC = 180, DM_MAX_PTS = 3000, DM_PANE_H = 84;
+var DM_KEYS = ["ph", "na", "ca"];
+
+var dmo = { pts: [], events: [], alarm: { ph: false, na: false, ca: false },
+            over: {}, under: {}, cap: null, actx: null, beepT: null, vibT: null, swReg: null };
+
+function dm() {
+  if (!DB.demo || DB.demo.v !== DEFAULT_DEMO.v) DB.demo = JSON.parse(JSON.stringify(DEFAULT_DEMO));
+  return DB.demo;
+}
+function dmRow(k) {
+  var rs = dm().rows;
+  for (var i = 0; i < rs.length; i++) if (rs[i].k === k) return rs[i];
+  return null;
+}
+function dmUse(k) { var r = dmRow(k); return r && r.use && r.src >= 0; }
+function dmLive() { return DM_KEYS.filter(dmUse); }
+
+function dmConcOn(k) { var r = dmRow(k); return !!(r.calOn && r.slope); }
+/* しきい値と向きは、電位で見るときと換算値で見るときで別に持つ。
+   傾きが負の pH では「値が下がる = 電位が上がる」と向きが裏返るため、
+   一つの値を使い回すと基準を切り替えた瞬間に判定が反転してしまう。 */
+function dmThr(k) { var r = dmRow(k); return dmIsConc(k) ? r.thrConc : r.thrMv; }
+function dmDir(k) { var r = dmRow(k); return dmIsConc(k) ? r.dirConc : r.dirMv; }
+function dmPutThr(k, v) { var r = dmRow(k); if (dmIsConc(k)) r.thrConc = v; else r.thrMv = v; }
+function dmPutDir(k, v) { var r = dmRow(k); if (dmIsConc(k)) r.dirConc = v; else r.dirMv = v; }
+function dmIsConc(k) { var r = dmRow(k); return r.basis === "conc" && dmConcOn(k); }
+function dmUnit(k) { return dmIsConc(k) ? (k === "ph" ? "" : "mmol/L") : "mV"; }
+function dmDig(k) { return dmIsConc(k) ? 2 : 1; }
+function dmFx(v, n) { return (v === null || v === undefined || !isFinite(v)) ? "--" : v.toFixed(n); }
+
+/* 換算値は持ち回らず、そのつど生電位から計算する。こうしておくと、デモの途中で
+   2 点較正をやり直しても、それまでに取った点まで遡って直る（FR-B01・B02 と同じ扱い）。 */
+function dmConc(k, mv) {
+  var r = dmRow(k);
+  if (!dmConcOn(k) || mv === null || mv === undefined) return null;
+  if (k === "ph") return (mv - r.e0) / r.slope;
+  var v = Math.pow(10, (mv - r.e0) / r.slope);
+  return isFinite(v) ? v : null;
+}
+function dmMv(pt, k) { var r = dmRow(k); return (r && r.src >= 0) ? pt.mv[r.src] : null; }
+function dmVal(pt, k) {
+  var mv = dmMv(pt, k);
+  return dmIsConc(k) ? dmConc(k, mv) : mv;
+}
+
+/* 牛の顔。色は currentColor を継いで、平常なら緑・注意なら赤になる。 */
+function dmCow(happy) {
+  return '<svg class="cow" viewBox="0 0 34 28" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<ellipse cx="6" cy="10" rx="4" ry="2.9"/><ellipse cx="28" cy="10" rx="4" ry="2.9"/>' +
+    '<path d="M9.5 13a7.5 7.5 0 0 1 15 0v3.5a7.5 7.5 0 0 1-15 0z"/>' +
+    '<ellipse cx="17" cy="19.5" rx="5.6" ry="4"/>' +
+    '<circle cx="15" cy="19" r="0.85" fill="currentColor" stroke="none"/>' +
+    '<circle cx="19" cy="19" r="0.85" fill="currentColor" stroke="none"/>' +
+    (happy
+      ? '<path d="M12.4 12.6q1.4-1.7 2.8 0"/><path d="M19.8 12.6q1.4-1.7 2.8 0"/>' +
+        '<path d="M14.6 21.8q2.4 1.7 4.8 0"/>'
+      : '<path d="M12.4 11.4q1.4 1.7 2.8 0"/><path d="M19.8 11.4q1.4 1.7 2.8 0"/>' +
+        '<path d="M14.6 22.6q2.4-1.7 4.8 0"/>') +
+    "</svg>";
+}
+
+/* ---- 1 秒ごとに呼ばれる。ここが判定の入口 ---- */
+function dmTick() {
+  var v = volt.last;
+  if (!v || !v.ch) return;
+  var pt = { t: v.at, mv: [v.ch[0], v.ch[1], v.ch[2]], temp: v.temp };
+  dmo.pts.push(pt);
+  while (dmo.pts.length > DM_MAX_PTS) dmo.pts.shift();
+  if (dmo.cap) dmCapPush(pt);
+  dmJudge(pt);
+  if (curView === "demo") renderDemo();
+}
+
+/* ---- 判定 ---- */
+function dmOver(k, v) {
+  if (v === null || v === undefined || !isFinite(v)) return false;
+  return dmDir(k) === "above" ? (v >= dmThr(k)) : (v <= dmThr(k));
+}
+/* 復帰の余裕は「2 溶液のあいだの幅」に対する割合で取る。
+   しきい値の絶対値を基準にすると、pH のように値が 7 前後で幅が 0.6 しかない量では
+   余裕が幅の半分を超えてしまい、通常の溶液に戻しても戻らなくなる。 */
+function dmSpan(k) {
+  var r = dmRow(k);
+  if (dmIsConc(k)) { if (r.calOn) return Math.abs(r.b - r.a); }
+  else if (r.e1 !== null && r.e2 !== null) return Math.abs(r.e2 - r.e1);
+  return null;
+}
+function dmBack(k, v) {
+  var d = dm(), thr = dmThr(k), span = dmSpan(k);
+  if (v === null || v === undefined || !isFinite(v)) return false;
+  var m = (span || Math.abs(thr)) * (d.hystPct / 100);
+  if (!isFinite(m) || m === 0) m = dmIsConc(k) ? 0.02 : 1;
+  return dmDir(k) === "above" ? (v <= thr - m) : (v >= thr + m);
+}
+function dmJudge(pt) {
+  var d = dm(), hold = d.holdSec * 1000, changed = false, wasAny = dmAnyAlarm();
+  dmLive().forEach(function (k) {
+    var v = dmVal(pt, k);
+    if (!dmo.alarm[k]) {
+      if (dmOver(k, v)) {
+        if (!dmo.over[k]) dmo.over[k] = pt.t;
+        if (pt.t - dmo.over[k] >= hold) {
+          dmo.alarm[k] = true; dmo.under[k] = 0; changed = true;
+          dmAddEv(pt, DM_WORD.ng, CH_LABEL[k] + " が しきい値 " + dmThr(k) + " " + dmUnit(k) +
+            " を" + (dmDir(k) === "above" ? "上回りました" : "下回りました"), k);
+        }
+      } else dmo.over[k] = 0;
+    } else {
+      if (dmBack(k, v)) {
+        if (!dmo.under[k]) dmo.under[k] = pt.t;
+        if (pt.t - dmo.under[k] >= hold) {
+          dmo.alarm[k] = false; dmo.over[k] = 0; changed = true;
+          dmAddEv(pt, "もどり", CH_LABEL[k] + " が しきい値の内側に戻りました", k);
+        }
+      } else dmo.under[k] = 0;
+    }
+  });
+  DM_KEYS.forEach(function (k) { if (!dmUse(k)) dmo.alarm[k] = false; });
+  if (!changed) return;
+  var nowAny = dmAnyAlarm();
+  if (nowAny) { dmShowOv(pt); if (!wasAny) dmAlertOn(pt); }
+  else dmAlertOff();
+}
+function dmAnyAlarm() { return dmLive().some(function (k) { return dmo.alarm[k]; }); }
+function dmBadList() { return dmLive().filter(function (k) { return dmo.alarm[k]; }); }
+
+function dmShowOv(pt) {
+  var bad = dmBadList();
+  $("dmOvNm").innerHTML = bad.map(function (k) {
+    return esc(CH_LABEL[k]) + " " + dmFx(dmVal(pt, k), dmDig(k)) + " " + esc(dmUnit(k));
+  }).join("<br>");
+  $("dmOvMt").textContent = bad.map(function (k) {
+    return CH_LABEL[k] + " の しきい値 " + dmThr(k) + " " + dmUnit(k);
+  }).join("　") + "　" + fmtTs(pt.t);
+  $("dmOv").classList.add("on");
+}
+function dmAlertOn(pt) {
+  var d = dm();
+  if (d.vib) dmVibOn();
+  if (d.sound) dmBeepOn();
+  if (d.noti) dmNotify();
+}
+function dmAlertOff() { $("dmOv").classList.remove("on"); dmBeepOff(); dmVibOff(); }
+function dmOvOff() { dmAlertOff(); }
+
+/* ---- 音・振動・通知 ---- */
+function dmActx() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!dmo.actx) { try { dmo.actx = new AC(); } catch (e) { return null; } }
+  if (dmo.actx.state === "suspended") dmo.actx.resume();
+  return dmo.actx;
+}
+function dmBeep1(f) {
+  var c = dmActx(); if (!c) return;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = "square"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.22);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + 0.25);
+}
+function dmBeepOn() {
+  dmBeepOff();
+  var hi = true;
+  function t() { dmBeep1(hi ? 980 : 660); hi = !hi; }
+  t(); dmo.beepT = setInterval(t, 300);
+}
+function dmBeepOff() { if (dmo.beepT) { clearInterval(dmo.beepT); dmo.beepT = null; } }
+function dmVibOn() {
+  dmVibOff();
+  if (!navigator.vibrate) return;
+  function t() { try { navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {} }
+  t(); dmo.vibT = setInterval(t, 1500);
+}
+function dmVibOff() {
+  if (dmo.vibT) { clearInterval(dmo.vibT); dmo.vibT = null; }
+  try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+}
+async function dmAskNoti() {
+  if (!("Notification" in window)) return "unsupported";
+  if (Notification.permission !== "default") return Notification.permission;
+  try { return await Notification.requestPermission(); } catch (e) { return "denied"; }
+}
+/* Android の Chrome は Notification コンストラクタを使えない。Service Worker の
+   showNotification が要るので、あればそちらを使う。出せなくても画面・音・振動は動く。 */
+function dmNotify(msg) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  var body = msg || dmBadList().map(function (k) { return CH_LABEL[k]; }).join(" / ") + " が " + DM_WORD.ng;
+  var o = { body: body, tag: "mamoaru-demo", renotify: true, icon: "./icon-192.png" };
+  var title = DM_WORD.ng + " の項目があります";
+  if (dmo.swReg && dmo.swReg.showNotification) {
+    dmo.swReg.showNotification(title, o).catch(function () {});
+    return;
+  }
+  try { new Notification(title, o); } catch (e) {}
+}
+
+/* ---- 2 点で濃度に換算する（3 チャネルまとめて取り込む） ---- */
+function dmCapStart(slot) {
+  var d = dm();
+  if (!volt.on) { toast("先にデモを開始してください", "bad"); return; }
+  if (dmo.cap) return;
+  dmo.cap = { slot: slot, vals: [[], [], []], until: Date.now() + d.capSec * 1000 };
+  toast("溶液に浸けたまま " + d.capSec + " 秒お待ちください");
+  renderDemo();
+}
+function dmCapPush(pt) {
+  for (var i = 0; i < 3; i++) if (pt.mv[i] !== null && pt.mv[i] !== undefined) dmo.cap.vals[i].push(pt.mv[i]);
+  if (Date.now() < dmo.cap.until) return;
+  var slot = dmo.cap.slot, vals = dmo.cap.vals, d = dm();
+  dmo.cap = null;
+  /* 電極を移した直後は値が動き続ける。窓の全体を平均するとこの過渡が混ざって
+     傾きが実際より小さく出るので、後半だけを平均に使い、前半との差を目安として出す。 */
+  function av(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  var drift = 0, got = 0;
+  d.rows.forEach(function (r) {
+    if (r.src < 0) return;
+    var a = vals[r.src];
+    if (!a.length) return;
+    var h = Math.floor(a.length / 2);
+    var tail = a.length >= 4 ? a.slice(h) : a, head = a.length >= 4 ? a.slice(0, h) : a;
+    var mean = av(tail);
+    drift = Math.max(drift, Math.abs(av(tail) - av(head)));
+    if (slot === 1) r.e1 = +mean.toFixed(2); else r.e2 = +mean.toFixed(2);
+    got++;
+  });
+  d.__drift = drift;
+  if (!got) { toast("値が取れませんでした", "bad"); return; }
+  save(); dmCalcAll();
+  toast((slot === 1 ? "溶液 A" : "溶液 B") + " を " + got + " チャネルぶん記録しました", "ok");
+}
+function dmCalcAll() {
+  dm().rows.forEach(function (r) {
+    if (r.e1 === null || r.e2 === null) { r.calOn = false; r.slope = null; r.e0 = null; return; }
+    var sl, base;
+    if (r.k === "ph") {
+      if (r.a === r.b) { r.calOn = false; return; }
+      sl = (r.e2 - r.e1) / (r.b - r.a); base = r.a;
+    } else {
+      if (!(r.a > 0) || !(r.b > 0)) { r.calOn = false; return; }
+      var l1 = Math.log(r.a) / Math.LN10, l2 = Math.log(r.b) / Math.LN10;
+      if (l1 === l2) { r.calOn = false; return; }
+      sl = (r.e2 - r.e1) / (l2 - l1); base = l1;
+    }
+    if (!sl) { r.calOn = false; r.slope = null; r.e0 = null; return; }
+    r.slope = sl; r.e0 = r.e1 - sl * base; r.calOn = true;
+    /* 溶液 B が「越える側」なので、そこから向きとしきい値を決める。
+       電位側は e1/e2 の大小から決めるので、傾きが負でも裏返らない。 */
+    r.dirConc = (r.b > r.a) ? "above" : "below";
+    r.dirMv   = (r.e2 > r.e1) ? "above" : "below";
+    r.thrMv   = +((r.e1 + r.e2) / 2).toFixed(1);
+    r.thrConc = (r.k === "ph")
+      ? +((r.a + r.b) / 2).toFixed(2)
+      : +Math.pow(10, (Math.log(r.a) / Math.LN10 + Math.log(r.b) / Math.LN10) / 2).toFixed(2);
+  });
+  save(); dmSyncThr(); renderDemo();
+}
+function dmCalClear() {
+  dm().rows.forEach(function (r) {
+    r.calOn = false; r.slope = null; r.e0 = null; r.e1 = null; r.e2 = null;
+    if (r.basis === "conc") r.basis = "mv";
+  });
+  dm().__drift = null;
+  save(); dmSyncThr(); renderDemo();
+  toast("電位（mV）で判定します");
+}
+
+/* ---- しきい値 ---- */
+function dmThrRange(k) {
+  var r = dmRow(k);
+  if (dmIsConc(k)) {
+    var a = Math.min(r.a, r.b), b = Math.max(r.a, r.b);
+    var pad = Math.max((b - a) * 0.6, Math.abs(b) * 0.15, 0.1);
+    var lo = a - pad;
+    return [+(k === "ph" ? lo : Math.max(0, lo)).toFixed(2), +(b + pad).toFixed(2), 0.01];
+  }
+  // 刻みは丸めの桁（電位は小数 1 桁）と揃える。ずれていると棒と数値の表示が食い違う。
+  return [-1200, 1200, 0.1];
+}
+/* 入力中の要素を含む箱は作り直さない。
+   1 文字打つたび（および測定中は毎秒）に innerHTML を差し替えると、
+   打っている途中の文字とカーソルが消えて、数値が入力できなくなる。 */
+function dmBusy(el) { return !!(el && el.contains(document.activeElement)); }
+
+function dmSetThr(k, v, fromEl) {
+  var rg = dmThrRange(k);
+  v = Math.min(rg[1], Math.max(rg[0], v));
+  dmPutThr(k, +v.toFixed(dmIsConc(k) ? 2 : 1));
+  // 相方（棒 ⇄ 数値）だけ直に合わせる。作り直しはしない。
+  var box = $("dmThrBox");
+  var nEl = box.querySelector('[data-thr="' + k + '"]');
+  var rEl = box.querySelector('[data-rng="' + k + '"]');
+  if (nEl && nEl !== fromEl) nEl.value = dmThr(k);
+  if (rEl && rEl !== fromEl) rEl.value = dmThr(k);
+  save(); renderDemo();
+}
+/* しきい値のつまみは、使う行のぶんだけ作る */
+function dmSyncThr() {
+  if (dmBusy($("dmThrBox"))) return;      // 入力中は作り直さない（外れたときに整う）
+  var live = dmLive();
+  $("dmThrBox").innerHTML = live.length ? live.map(function (k) {
+    var rg = dmThrRange(k), th = dmThr(k);
+    if (!isFinite(th) || th < rg[0]) { th = rg[0]; dmPutThr(k, th); }
+    if (th > rg[1]) { th = rg[1]; dmPutThr(k, th); }
+    return '<div class="fld" style="margin-top:10px"><label>' + esc(CH_LABEL[k]) +
+      " の しきい値 " + (dmUnit(k) ? "(" + esc(dmUnit(k)) + ")" : "") + '</label>' +
+      '<input type="number" step="' + rg[2] + '" inputmode="decimal" data-thr="' + k + '" value="' + th + '">' +
+      '<input type="range" min="' + rg[0] + '" max="' + rg[1] + '" step="' + rg[2] +
+      '" data-rng="' + k + '" value="' + th + '">' +
+      '<div class="sub mono" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      "<span>つまみの範囲 " + rg[0] + " 〜 " + rg[1] + "</span>" +
+      '<button class="btn" data-now="' + k + '" style="padding:0 10px">いまの値にする</button></div></div>';
+  }).join("") : '<div class="note warn">使うチャネルがありません。上の表で端子を割り当ててください。</div>';
+
+  $("dmThrBox").querySelectorAll("[data-thr]").forEach(function (el) {
+    el.oninput = function () {
+      var v = num(this.value);
+      if (v !== null) dmSetThr(this.dataset.thr, v, this);   // 自分の欄は書き換えない
+    };
+    /* 打ち終わって欄から外れたところで、丸めと範囲の収まりを画面に戻す。
+       blur ハンドラの中ではまだ document.activeElement がこの欄のままのことがあり、
+       その場で dmSyncThr を呼ぶと「入力中」と見なされて素通りする。
+       焦点が落ち着く次の番まで送ってから整える。 */
+    el.onchange = function () { renderDemo(); };
+    el.onblur = function () { setTimeout(function () { dmSyncThr(); renderDemo(); }, 0); };
+  });
+  $("dmThrBox").querySelectorAll("[data-rng]").forEach(function (el) {
+    el.oninput = function () { dmSetThr(this.dataset.rng, parseFloat(this.value), this); };
+  });
+  $("dmThrBox").querySelectorAll("[data-now]").forEach(function (el) {
+    el.onclick = function () {
+      var k = this.dataset.now;
+      if (!dmo.pts.length) { toast("まだ値がありません", "bad"); return; }
+      var v = dmVal(dmo.pts[dmo.pts.length - 1], k);
+      if (v === null || v === undefined) { toast("値が取れていません", "bad"); return; }
+      dmSetThr(k, v); toast(CH_LABEL[k] + " のしきい値を " + dmThr(k) + " にしました", "ok");
+    };
+  });
+}
+
+/* ---- 記録 ---- */
+function dmAddEv(pt, kind, text, k) {
+  dmo.events.push({ t: pt ? pt.t : Date.now(), kind: kind, text: text, k: k || null,
+                    mv: (pt && k) ? dmMv(pt, k) : null });
+}
+function dmCsv() {
+  if (!dmo.pts.length) { toast("出すものがありません", "bad"); return; }
+  var d = dm(), evAt = {};
+  dmo.events.forEach(function (e) {
+    evAt[e.t] = (evAt[e.t] ? evAt[e.t] + " / " : "") + e.kind + ":" + e.text;
+  });
+  var head = ["t_iso", "dataset", "temp_c"];
+  DM_KEYS.forEach(function (k) {
+    head.push(k + "_src", k + "_mv", k + "_value", k + "_unit", k + "_threshold", k + "_direction", k + "_state");
+  });
+  head.push("event");
+  var rows = [head], st = { ph: false, na: false, ca: false };
+  var evByT = {};
+  dmo.events.forEach(function (e) { if (e.k) (evByT[e.t] = evByT[e.t] || []).push(e); });
+  dmo.pts.forEach(function (p) {
+    (evByT[p.t] || []).forEach(function (e) { st[e.k] = (e.kind === DM_WORD.ng); });
+    var row = [new Date(p.t).toISOString(), ds(),
+               p.temp === null || p.temp === undefined ? "" : dmFx(p.temp, 2)];
+    DM_KEYS.forEach(function (k) {
+      var r = dmRow(k);
+      if (!dmUse(k)) { row.push("", "", "", "", "", "", ""); return; }
+      var mv = dmMv(p, k), val = dmVal(p, k);
+      row.push("ch" + (r.src + 1), dmFx(mv, 2),
+        val === null ? "" : val.toFixed(4), dmUnit(k), dmThr(k), dmDir(k),
+        st[k] ? "over" : "under");
+    });
+    row.push(evAt[p.t] || "");
+    rows.push(row);
+  });
+  download("mamoaru_demo_" + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "") + ".csv",
+    toCsv(rows), "text/csv");
+}
+
+/* ---- 描画 ---- */
+function renderDemo() {
+  var d = dm(), last = dmo.pts.length ? dmo.pts[dmo.pts.length - 1] : null;
+
+  $("dmTag").innerHTML = !ble.connected ? '<span class="tag">未接続</span>'
+    : (volt.on ? '<span class="tag ok">計測中</span>' : '<span class="tag">停止中</span>');
+  $("dmState").innerHTML = ble.connected ? ""
+    : '<div class="note warn">耳標に繋がっていません。「取り込み」タブで接続してから戻ってください。</div>';
+
+  // 3 行まとめての状態表示
+  $("dmRows").innerHTML = DM_KEYS.map(function (k) {
+    var r = dmRow(k), on = dmUse(k);
+    if (!on) return '<div class="dmrow off"><span class="nm">' + esc(CH_LABEL[k]) +
+      '</span><span class="vl">--</span><span class="stt">使わない</span></div>';
+    var v = last ? dmVal(last, k) : null;
+    var live = volt.on && last;
+    var bad = dmo.alarm[k];
+    var cls = !live ? "" : (bad ? "ng" : "ok");
+    var waiting = (!bad && dmo.over[k]) ? "…" : "";
+    return '<div class="dmrow ' + cls + '"><span class="nm">' + esc(CH_LABEL[k]) + "</span>" +
+      '<span class="vl">' + dmFx(v, dmDig(k)) +
+      '<span class="un">' + esc(dmUnit(k)) + "</span></span>" +
+      '<span class="stt">' + (live ? dmCow(!bad) + (bad ? DM_WORD.ng : DM_WORD.ok) + waiting : "待機中") + "</span></div>";
+  }).join("");
+
+  /* しきい値の欄は作り直さず、触っていないものだけ値を合わせ直す。
+     打ち込みが範囲外や端数だったときの丸めは、指が離れた次の描画でここが直す。 */
+  $("dmThrBox").querySelectorAll("[data-thr],[data-rng]").forEach(function (el) {
+    if (el === document.activeElement) return;
+    var k = el.dataset.thr || el.dataset.rng;
+    if (String(el.value) !== String(dmThr(k))) el.value = dmThr(k);
+  });
+
+  var badN = dmBadList().length;
+  $("dmSub").textContent = !volt.on || !last
+    ? (ble.connected ? "「デモを開始」を押すと 1 秒ごとに 3 チャネルまとめて読みます"
+                     : "耳標に接続してから「デモを開始」を押します")
+    : (badN ? (badN + " 項目が " + DM_WORD.ng + " です") : "すべて " + DM_WORD.ok + " です") +
+      (last.temp !== null && last.temp !== undefined ? "　基板 " + dmFx(last.temp, 1) + " ℃" : "") +
+      "　" + fmtTs(last.t);
+
+  // ボタン
+  $("dmBtns").innerHTML =
+    (volt.on ? '<button class="btn dgr" id="dmStop">デモを止める</button>'
+             : '<button class="btn pri" id="dmGo">デモを開始</button>') +
+    '<button class="btn" id="dmMark">この瞬間に印をつける</button>';
+  if (volt.on) $("dmStop").onclick = function () { voltStop(); renderVolt(); renderDemo(); };
+  else $("dmGo").onclick = dmStart;
+  $("dmMark").onclick = function () {
+    if (!dmo.pts.length) { toast("まだ値がありません", "bad"); return; }
+    dmAddEv(dmo.pts[dmo.pts.length - 1], "印", "手で印をつけました");
+    renderDemo(); toast("印をつけました", "ok");
+  };
+
+  // 想定した配線と合っているか
+  $("dmWire").innerHTML = dmWireWarn();
+
+  // 割り当ての表（入力中は触らない）
+  var names = voltPins();
+  if (!dmBusy($("dmCfgB"))) {
+  $("dmCfgB").innerHTML = d.rows.map(function (r) {
+    var srcSel = '<select data-src="' + r.k + '"><option value="-1">使わない</option>' +
+      names.map(function (nm, i) {
+        return '<option value="' + i + '"' + (r.src === i ? " selected" : "") + ">" + esc(nm) + "</option>";
+      }).join("") + "</select>";
+    var basisSel = '<select data-basis="' + r.k + '">' +
+      '<option value="mv"' + (r.basis === "mv" ? " selected" : "") + ">電位 (mV)</option>" +
+      '<option value="conc"' + (r.basis === "conc" ? " selected" : "") +
+      (dmConcOn(r.k) ? "" : " disabled") + ">換算した値</option></select>";
+    var dr = dmDir(r.k);
+    var dirSel = '<select data-dir="' + r.k + '">' +
+      '<option value="above"' + (dr === "above" ? " selected" : "") + ">以上で " + esc(DM_WORD.ng) + "</option>" +
+      '<option value="below"' + (dr === "below" ? " selected" : "") + ">以下で " + esc(DM_WORD.ng) + "</option></select>";
+    return "<tr><td><b>" + esc(CH_LABEL[r.k]) + "</b></td><td>" + srcSel + "</td><td>" + basisSel +
+      "</td><td>" + dirSel + '</td><td class="num mono">' + dmThr(r.k) + " " + esc(dmUnit(r.k)) + "</td></tr>";
+  }).join("");
+  $("dmCfgB").querySelectorAll("[data-src]").forEach(function (el) {
+    el.onchange = function () { dmRow(this.dataset.src).src = parseInt(this.value, 10); save(); dmSyncThr(); renderDemo(); };
+  });
+  $("dmCfgB").querySelectorAll("[data-basis]").forEach(function (el) {
+    el.onchange = function () { dmRow(this.dataset.basis).basis = this.value; save(); dmSyncThr(); renderDemo(); };
+  });
+  $("dmCfgB").querySelectorAll("[data-dir]").forEach(function (el) {
+    el.onchange = function () { dmPutDir(this.dataset.dir, this.value); save(); renderDemo(); };
+  });
+  }
+
+  // 標準液の表（入力中は触らない）
+  if (!dmBusy($("dmSolB"))) {
+  $("dmSolB").innerHTML = d.rows.map(function (r) {
+    var u = r.k === "ph" ? "" : " mmol/L";
+    return "<tr><td><b>" + esc(CH_LABEL[r.k]) + "</b></td>" +
+      '<td class="num"><input type="number" step="0.01" inputmode="decimal" data-sa="' + r.k + '" value="' + r.a + '"></td>' +
+      '<td class="num"><input type="number" step="0.01" inputmode="decimal" data-sb="' + r.k + '" value="' + r.b + '"></td>' +
+      '<td class="num mono">' + (r.e1 === null ? "—" : dmFx(r.e1, 2)) + "</td>" +
+      '<td class="num mono">' + (r.e2 === null ? "—" : dmFx(r.e2, 2)) + "</td></tr>";
+  }).join("");
+  $("dmSolB").querySelectorAll("[data-sa]").forEach(function (el) {
+    el.onchange = function () { var v = num(this.value); if (v !== null) dmRow(this.dataset.sa).a = v; dmCalcAll(); };
+  });
+  $("dmSolB").querySelectorAll("[data-sb]").forEach(function (el) {
+    el.onchange = function () { var v = num(this.value); if (v !== null) dmRow(this.dataset.sb).b = v; dmCalcAll(); };
+  });
+  }
+
+  var capL = dmo.cap ? ("取り込み中… あと " +
+    Math.max(0, Math.ceil((dmo.cap.until - Date.now()) / 1000)) + " 秒") : null;
+  $("dmCap1").textContent = (dmo.cap && dmo.cap.slot === 1) ? capL : "溶液 A の電位を記録";
+  $("dmCap2").textContent = (dmo.cap && dmo.cap.slot === 2) ? capL : "溶液 B の電位を記録";
+
+  // 換算の状態
+  var out = "";
+  if (d.__drift !== null && d.__drift !== undefined)
+    out += d.__drift > 1
+      ? '<div class="note warn">直前の取り込みは窓の中でまだ ' + dmFx(d.__drift, 2) +
+        ' mV 動いていました。落ち着いてから記録し直すか、取り込み秒数を延ばしてください。</div>'
+      : '<div class="note">直前の取り込みは落ち着いていました（窓内の移動 ' + dmFx(d.__drift, 2) + ' mV）。</div>';
+  var done = d.rows.filter(function (r) { return r.calOn; });
+  if (done.length) {
+    out += '<div class="note"><b>2 点から決まった式</b><br>' + done.map(function (r) {
+      var theo = r.k === "ca" ? 29.58 : (r.k === "na" ? 59.16 : -59.16);
+      return esc(CH_LABEL[r.k]) + "　傾き " + dmFx(r.slope, 2) + " mV／E₀ " + dmFx(r.e0, 2) +
+        " mV　（理論値 " + theo.toFixed(2) + " の " + dmFx(r.slope / theo * 100, 0) + " %）";
+    }).join("<br>") + "</div>";
+    /* 出来の良し悪しは電位差の絶対値ではなく、理論の傾きに対する比で見る。
+       Na+ の 140→170 mmol/L のように差が小さくても、比が合っていれば式は正しい。 */
+    var poor = done.filter(function (r) {
+      var th = r.k === "ca" ? 29.58 : (r.k === "na" ? 59.16 : -59.16);
+      var ra = r.slope / th * 100;
+      return ra < 60 || ra > 140;
+    });
+    if (poor.length)
+      out += '<div class="note bad">' + poor.map(function (r) { return esc(CH_LABEL[r.k]); }).join("・") +
+        ' は理論の傾きから外れています。電極・配線・溶液を見直すか、この行は「電位 (mV)」で' +
+        '判定するほうが確実です。</div>';
+    var near = done.filter(function (r) { return Math.abs(r.e2 - r.e1) < 10; });
+    if (near.length)
+      out += '<div class="note warn">' + near.map(function (r) {
+        return esc(CH_LABEL[r.k]) + "（" + dmFx(Math.abs(r.e2 - r.e1), 1) + " mV）";
+      }).join("・") + ' は 2 溶液の電位差が小さめです。式は立っていますが、ノイズの影響を受けやすいので' +
+        '「復帰の余裕」を広めに取ってください。</div>';
+  } else if (d.rows.some(function (r) { return r.e1 !== null || r.e2 !== null; })) {
+    out += '<div class="note">もう一方の溶液も記録すると換算式が決まります。</div>';
+  }
+  $("dmCalOut").innerHTML = out;
+
+  // 通知の状態
+  $("dmNoti2").innerHTML = !("Notification" in window)
+    ? '<div class="note warn">このブラウザは通知に対応していません。画面・音・振動で知らせます。</div>'
+    : Notification.permission === "granted"
+      ? '<div class="note">通知は許可されています。' +
+        (dmo.swReg ? "" : "（Service Worker が無いため Android では出ないことがあります。画面・音・振動は動きます）") + "</div>"
+      : Notification.permission === "denied"
+        ? '<div class="note warn">通知がブロックされています。画面・音・振動は動きます。</div>'
+        : '<div class="note">「発報を試す」か「デモを開始」で通知の許可を尋ねます。</div>';
+
+  // 記録
+  $("dmRd").innerHTML = rd([
+    [String(dmo.pts.length), "点数"],
+    [String(dmLive().length), "使うチャネル"],
+    [String(badN), DM_WORD.ng + " の項目"],
+    [String(dmo.events.filter(function (e) { return e.kind === DM_WORD.ng; }).length), "発報の回数"],
+    [battPercent(batt.mv) === null ? "--" : battPercent(batt.mv) + " %", "電池"]
+  ]);
+  $("dmEv").innerHTML = tbl(
+    [["時刻", 0], ["できごと", 0], ["電位", 1]],
+    dmo.events.slice().reverse().slice(0, 30).map(function (e) {
+      return [fmtTs(e.t),
+        "<b>" + esc(e.kind) + "</b><br><span class=\"sub\">" + esc(e.text) + "</span>",
+        e.mv === null ? "" : dmFx(e.mv, 2) + " mV"];
+    }), "まだ記録はありません");
+
+  dmDraw();
+}
+
+async function dmStart() {
+  if (!ble.connected) { toast("先に「取り込み」タブで接続してください", "bad"); go("import"); return; }
+  dmActx();                                   // 操作直後でないと音が出せないので、ここで作る
+  if (dm().noti) await dmAskNoti();
+  await voltStart();                          // 電圧モニタと同じ 1 本のポーリングを回す
+  renderVolt(); renderDemo();
+}
+
+/* 耳標が申告した pins= が、このアプリの想定する配線と合っているかを見る。
+   合っていなければ別のファームウェアが載っている。エラーにはならず、物質名だけ
+   入れ替わった数字が普通に出てしまうので、気づけるように出しておく。 */
+function dmWireWarn() {
+  if (!ble.connected)
+    return '<div class="note">想定する配線: <b>' + esc(WIRING.label) + '</b>（' + esc(WIRING.fw) + '）</div>';
+  if (!volt.pins)
+    return '<div class="note warn">この耳標は端子名（<span class="mono">pins=</span>）を申告していません。' +
+      '想定どおり <b>' + esc(WIRING.label) + '</b> で配線されているか、ご自分で確かめてください。</div>';
+  var got = volt.pins.filter(function (p) { return p && p !== "-"; });
+  var ok = got.length === WIRING.ch.length && WIRING.ch.every(function (c, i) {
+    var g = String(got[i] || "").toLowerCase();
+    return g.indexOf(c.pin.toLowerCase()) >= 0 &&
+      (c.k === "ph" ? /ph/.test(g) : c.k === "na" ? /na/.test(g) : /ca/.test(g));
+  });
+  if (ok) return '<div class="note">配線は想定どおりです（<b>' + esc(WIRING.label) + '</b>）。</div>';
+  return '<div class="note warn"><b>この耳標の申告（' + esc(got.join(" / ")) +
+    '）は、想定する配線と違います。</b>このアプリは <span class="mono">' + esc(WIRING.label) +
+    '</span>（' + esc(WIRING.fw) + '）を前提にしています。<br>' +
+    'このまま使うと物質の対応がずれたまま数字だけ出ます。下の「機器の申告に合わせて割り当てる」を押すか、' +
+    '表で手動で割り当て直してください。</div>';
+}
+
+/* 機器が INFO で申告したピン名から、Na / Ca / pH をあてる */
+function dmAutoAssign() {
+  var names = voltPins(), d = dm(), hit = 0;
+  d.rows.forEach(function (r) { r.src = -1; });
+  names.forEach(function (nm, i) {
+    var s = String(nm).toLowerCase();
+    var k = /na/.test(s) ? "na" : (/ca/.test(s) ? "ca" : (/ph/.test(s) ? "ph" : null));
+    if (k && dmRow(k).src < 0) { dmRow(k).src = i; hit++; }
+  });
+  if (!hit) {                                  // 申告が無ければ ch1/ch2/ch3 の順に素直にあてる
+    DM_KEYS.forEach(function (k, i) { if (i < names.length) dmRow(k).src = i; });
+    toast("端子名の申告が無いので ch1〜ch3 の順にあてました");
+  } else {
+    toast(hit + " チャネルを割り当てました", "ok");
+  }
+  save(); dmSyncThr(); renderDemo();
+}
+
+/* 使う行のぶんだけ、縦に積んで描く */
+function dmDraw() {
+  var live = dmLive(), cv = $("dmChart"), dpr = window.devicePixelRatio || 1;
+  var W = cv.clientWidth || 320, H = Math.max(DM_PANE_H, live.length * DM_PANE_H) + 16;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+  var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cs = getComputedStyle(document.body), C = function (n) { return cs.getPropertyValue(n).trim(); };
+  g.fillStyle = C("--panel"); g.fillRect(0, 0, W, H);
+
+  if (!live.length) {
+    g.fillStyle = C("--muted"); g.font = "12px Consolas,monospace"; g.textAlign = "center";
+    g.fillText("使うチャネルがありません", W / 2, H / 2);
+    $("dmLgd").textContent = "";
+    return;
+  }
+
+  var now = Date.now(), t0 = now - DM_PLOT_SEC * 1000;
+  var pts = dmo.pts.filter(function (p) { return p.t >= t0; });
+  var padL = 46, padR = 8;
+  var pw = Math.max(10, W - padL - padR);
+
+  live.forEach(function (k, idx) {
+    var r = dmRow(k);
+    var top = idx * DM_PANE_H + 8, ph = DM_PANE_H - 20;
+    var vals = pts.map(function (p) { return dmVal(p, k); })
+                  .filter(function (x) { return x !== null && x !== undefined && isFinite(x); });
+    var lo, hi;
+    if (vals.length) { lo = Math.min.apply(null, vals); hi = Math.max.apply(null, vals); }
+    var thr = dmThr(k);
+    if (!vals.length) { lo = thr - 1; hi = thr + 1; }
+    lo = Math.min(lo, thr); hi = Math.max(hi, thr);
+    var pad = (hi - lo) * 0.2 || Math.abs(thr) * 0.15 || 1;
+    lo -= pad; hi += pad;
+    if (hi === lo) { hi += 1; lo -= 1; }
+    function X(t) { return padL + (t - t0) / (DM_PLOT_SEC * 1000) * pw; }
+    function Y(v) { return top + (hi - v) / (hi - lo) * ph; }
+    var yT = Y(thr);
+
+    g.fillStyle = C("--demobg");                        // しきい値を越える側
+    if (dmDir(k) === "above") g.fillRect(padL, top, pw, Math.max(0, Math.min(ph, yT - top)));
+    else g.fillRect(padL, Math.max(top, yT), pw, Math.max(0, top + ph - Math.max(top, yT)));
+
+    g.strokeStyle = C("--line"); g.lineWidth = 1;
+    g.strokeRect(padL, top, pw, ph);
+
+    g.font = "10px Consolas,ui-monospace,monospace";
+    g.fillStyle = C("--muted"); g.textAlign = "right";
+    g.fillText(hi.toFixed(dmDig(k)), padL - 4, top + 8);
+    g.fillText(lo.toFixed(dmDig(k)), padL - 4, top + ph);
+
+    g.strokeStyle = C("--bad"); g.lineWidth = 1.6; g.setLineDash([5, 4]);
+    g.beginPath(); g.moveTo(padL, yT); g.lineTo(padL + pw, yT); g.stroke();
+    g.setLineDash([]);
+
+    if (pts.length > 1) {
+      g.strokeStyle = dmo.alarm[k] ? C("--bad") : C("--accent");
+      g.lineWidth = 2; g.lineJoin = "round"; g.lineCap = "round";
+      g.beginPath();
+      var on = false;
+      pts.forEach(function (p) {
+        var v = dmVal(p, k);
+        if (v === null || v === undefined || !isFinite(v)) { on = false; return; }
+        var x = X(p.t), y = Y(v);
+        if (!on) { g.moveTo(x, y); on = true; } else g.lineTo(x, y);
+      });
+      g.stroke();
+      var lp = pts[pts.length - 1], lv = dmVal(lp, k);
+      if (lv !== null && lv !== undefined && isFinite(lv)) {
+        g.fillStyle = dmo.alarm[k] ? C("--bad") : C("--accent");
+        g.beginPath(); g.arc(X(lp.t), Y(lv), 3.5, 0, 6.2832); g.fill();
+      }
+    }
+
+    dmo.events.forEach(function (e) {
+      if (e.t < t0) return;
+      if (e.kind === "印") { g.strokeStyle = C("--muted"); }
+      else if (e.k === k && (e.kind === DM_WORD.ng || e.kind === "もどり")) { g.strokeStyle = C("--bad"); }
+      else return;
+      g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(X(e.t), top); g.lineTo(X(e.t), top + ph); g.stroke();
+    });
+
+    g.fillStyle = C("--ink"); g.textAlign = "left";
+    g.font = "bold 11px system-ui,sans-serif";
+    g.fillText(CH_LABEL[k] + "（" + dmUnit(k) + "）", padL + 4, top + 11);
+  });
+
+  g.fillStyle = C("--muted"); g.font = "10px Consolas,ui-monospace,monospace";
+  g.textAlign = "left"; g.fillText("-" + DM_PLOT_SEC + "s", padL + 2, H - 4);
+  g.textAlign = "right"; g.fillText("いま", padL + pw - 2, H - 4);
+
+  $("dmLgd").textContent = "赤の破線がしきい値、色の帯が " + DM_WORD.ng +
+    " になる側　横軸は直近 " + DM_PLOT_SEC + " 秒（3 段とも同じ時間軸）";
+}
+
+/* ---- 入力の配線（起動時に 1 回） ---- */
+function dmBind() {
+  var d = dm();
+  function n(id, key, min) {
+    $(id).value = d[key];
+    $(id).onchange = function () {
+      var v = num(this.value);
+      d[key] = (v === null) ? d[key] : (min !== undefined ? Math.max(min, v) : v);
+      this.value = d[key]; save(); renderDemo();
+    };
+  }
+  function sel(id, key) {
+    $(id).value = String(d[key]);
+    $(id).onchange = function () { d[key] = Number(this.value); save(); renderDemo(); };
+  }
+  n("dmHold", "holdSec", 0); n("dmHyst", "hystPct", 0); n("dmCapSec", "capSec", 3);
+  sel("dmSound", "sound"); sel("dmVib", "vib");
+  $("dmNoti").value = String(d.noti);
+  $("dmNoti").onchange = async function () {
+    d.noti = Number(this.value); save();
+    if (d.noti) await dmAskNoti();
+    renderDemo();
+  };
+  $("dmAuto").onclick = dmAutoAssign;
+  $("dmTest").onclick = async function () {
+    dmActx();
+    if (dm().noti) await dmAskNoti();
+    $("dmOvNm").textContent = "テスト";
+    $("dmOvMt").textContent = "発報の見え方・音・振動の確認です";
+    $("dmOv").classList.add("on");
+    if (dm().vib) dmVibOn();
+    if (dm().sound) dmBeepOn();
+    if (dm().noti) dmNotify("発報の見え方の確認です");
+    setTimeout(dmAlertOff, 5000);
+  };
+  $("dmCap1").onclick = function () { dmCapStart(1); };
+  $("dmCap2").onclick = function () { dmCapStart(2); };
+  $("dmCalClr").onclick = dmCalClear;
+  $("dmCsv").onclick = dmCsv;
+  $("dmClr").onclick = async function () {
+    if (!await askConfirm("記録を消す", "このデモで溜まった点と、できごとの記録を消します。", "消す", true)) return;
+    dmo.pts = []; dmo.events = [];
+    dmo.alarm = { ph: false, na: false, ca: false };
+    dmo.over = {}; dmo.under = {};
+    dmAlertOff(); renderDemo();
+  };
+  $("dmOvX").onclick = dmOvOff;
+  dmSyncThr();
+}
+
+/* ===================== 牛群 =====================
+   何頭も飼っている前提で、装着中の個体を 1 枚に並べて、手当てが要る個体を上に出す。
+
+   見るのは「最後に取り込んだ測定点」だけ。デモタブが耳標に繋いで今の電位を読むのに対し、
+   こちらは取り込み済みのデータ（GET / CSV）を見るので、牛が近くにいなくても成り立つ。
+
+   判定は次の順で決める。品質が良くない点は数値を出さず「判定できず」にする（FR-B04）。
+     データなし → データが古い → 判定できず → 注意 → 平常
+   状態の呼び名はデモタブと同じ DM_WORD を使う（用語辞書 FR-H01 の禁止語を避ける）。 */
+
+var HD_STATE = { none: 0, stale: 1, unknown: 2, ng: 3, ok: 4 };
+var HD_WORD  = { none: "データなし", stale: "データが古い", unknown: "判定できず" };
+
+function hd() {
+  if (!DB.herd || DB.herd.v !== DEFAULT_HERD.v) DB.herd = JSON.parse(JSON.stringify(DEFAULT_HERD));
+  return DB.herd;
+}
+function hdBandSet(k) {
+  var b = hd().band[k];
+  return (b.lo !== null && b.lo !== undefined) || (b.hi !== null && b.hi !== undefined);
+}
+function hdAnyBand() { return CH.some(hdBandSet); }
+
+/* 「3 分前」「2 時間前」「4 日前」 */
+function hdAgo(ms) {
+  var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 90) return s + " 秒前";
+  var m = Math.round(s / 60);
+  if (m < 90) return m + " 分前";
+  var h = Math.round(m / 60);
+  if (h < 48) return h + " 時間前";
+  return Math.round(h / 24) + " 日前";
+}
+
+/* 1 頭ぶんの見立てを作る */
+function hdJudgeAtt(t) {
+  var a = animalById(t.animalId), d = deviceById(t.deviceId);
+  var row = { att: t, aid: a ? a.aid : "?", name: a && a.name ? a.name : "",
+              dev: d ? d.devId : "?", last: null, at: null, conv: null,
+              per: { ph: null, na: null, ca: null }, flags: [], ng: [], state: HD_STATE.none };
+  var list = measOf(t.id);
+  if (!list.length) return row;
+
+  var last = list[list.length - 1];
+  row.last = last; row.at = last.t;
+
+  if (Date.now() - last.t > hd().staleH * 3600000) { row.state = HD_STATE.stale; return row; }
+
+  /* 品質は最後の 1 点ぶんだけ見ればよい。欠測と不安定の判定に直前の点が要るので
+     末尾 2 点を渡す（頭数が増えても 1 頭あたりの手間が増えない）。 */
+  var q = qualitySeries(list.slice(-2));
+  var qi = q[q.length - 1];
+  row.flags = qi.flags;
+  if (!qi.ok) { row.state = HD_STATE.unknown; return row; }
+
+  row.conv = convert(last);
+  if (!hdAnyBand()) { row.state = HD_STATE.unknown; row.flags = ["no_band"]; return row; }
+
+  var judged = 0;
+  CH.forEach(function (k) {
+    if (!hdBandSet(k)) return;
+    var v = row.conv[k];
+    if (v === null || v === undefined || !isFinite(v)) return;
+    judged++;
+    var b = hd().band[k];
+    var out = (b.lo !== null && b.lo !== undefined && v < b.lo) ||
+              (b.hi !== null && b.hi !== undefined && v > b.hi);
+    row.per[k] = out ? "ng" : "ok";
+    if (out) row.ng.push(k);
+  });
+  if (!judged) { row.state = HD_STATE.unknown; row.flags = ["no_value"]; return row; }
+  row.state = row.ng.length ? HD_STATE.ng : HD_STATE.ok;
+  return row;
+}
+
+function hdRows() {
+  var h = hd();
+  var rows = DB.attachments.filter(inDs).map(hdJudgeAtt);
+  var q = (h.q || "").trim();
+  if (q) rows = rows.filter(function (r) {
+    return String(r.aid).indexOf(q) >= 0 || String(r.name).indexOf(q) >= 0 || String(r.dev).indexOf(q) >= 0;
+  });
+  if (h.onlyNg) rows = rows.filter(function (r) { return r.state !== HD_STATE.ok; });
+  var by = h.sort;
+  rows.sort(function (x, y) {
+    if (by === "aid") return String(x.aid).localeCompare(String(y.aid));
+    if (by === "time") return (y.at || 0) - (x.at || 0);
+    if (x.state !== y.state) return x.state - y.state;        // 重い順（none=0 が先頭）
+    return String(x.aid).localeCompare(String(y.aid));
+  });
+  return rows;
+}
+
+function hdStateWord(r) {
+  if (r.state === HD_STATE.ng) return DM_WORD.ng;
+  if (r.state === HD_STATE.ok) return DM_WORD.ok;
+  if (r.state === HD_STATE.stale) return HD_WORD.stale;
+  if (r.state === HD_STATE.none) return HD_WORD.none;
+  return HD_WORD.unknown;
+}
+function hdWhy(r) {
+  if (r.state === HD_STATE.none) return "この装着にはまだ測定点がありません";
+  if (r.state === HD_STATE.stale) return "最後の取り込みが " + hdAgo(r.at) + "（" + hd().staleH + " 時間より前）";
+  if (r.state === HD_STATE.unknown) {
+    if (r.flags.indexOf("no_band") >= 0) return "しきい値が入っていません";
+    if (r.flags.indexOf("no_value") >= 0) return "換算値が出ていません";
+    return r.flags.map(function (f) { return FLAG_JA[f] || f; }).join("・");
+  }
+  if (r.state === HD_STATE.ng) return r.ng.map(function (k) { return CH_LABEL[k]; }).join("・") + " が範囲の外";
+  return "見ている項目はすべて範囲の内";
+}
+
+function renderHerd() {
+  var h = hd(), rows = hdRows(), all = DB.attachments.filter(inDs).map(hdJudgeAtt);
+
+  var n = { ng: 0, unknown: 0, stale: 0, none: 0, ok: 0 };
+  all.forEach(function (r) {
+    n[r.state === HD_STATE.ng ? "ng" : r.state === HD_STATE.ok ? "ok"
+      : r.state === HD_STATE.stale ? "stale" : r.state === HD_STATE.none ? "none" : "unknown"]++;
+  });
+  $("hdRd").innerHTML = rd([
+    [n.ng, DM_WORD.ng], [n.unknown, HD_WORD.unknown], [n.stale, HD_WORD.stale],
+    [n.none, HD_WORD.none], [n.ok, DM_WORD.ok], [all.length, "装着"]
+  ]);
+  $("hdTag").innerHTML = n.ng
+    ? '<span class="tag bad">' + DM_WORD.ng + " " + n.ng + " 頭</span>"
+    : (all.length ? '<span class="tag ok">' + DM_WORD.ng + " なし</span>" : '<span class="tag">装着なし</span>');
+
+  var note = "";
+  if (!all.length)
+    note = '<div class="note">装着がありません。「個体」タブで個体とデバイスを登録し、装着を割り当ててください。</div>';
+  else if (!hdAnyBand())
+    note = '<div class="note warn"><b>しきい値がまだ入っていません。</b>下の「判定のしきい値」に値を入れるまで、' +
+      'どの個体も「' + HD_WORD.unknown + '」のままです。既定値を勝手に入れていないのは、' +
+      '根拠のない数字を判定に使わせないためです。</div>';
+  $("hdNote").innerHTML = note;
+
+  $("hdList").innerHTML = rows.length ? rows.map(function (r, i) {
+    var cls = r.state === HD_STATE.ng ? "ng" : r.state === HD_STATE.ok ? "ok" : "un";
+    var pills = CH.map(function (k) {
+      var st = r.per[k];
+      var pc = st === "ng" ? "ng" : st === "ok" ? "ok" : "un";
+      var v = (r.conv && r.conv[k] !== null && r.conv[k] !== undefined && isFinite(r.conv[k]))
+        ? r.conv[k].toFixed(k === "ph" ? 2 : 2) : "--";
+      return '<span class="pill ' + pc + '"><b>' + esc(CH_LABEL[k]) + "</b>" + esc(v) + "</span>";
+    }).join("");
+    var cow = (r.state === HD_STATE.ng || r.state === HD_STATE.ok) ? dmCow(r.state === HD_STATE.ok) : "";
+    return '<div class="hrow ' + cls + '" data-i="' + i + '">' +
+      '<div class="hmain"><span class="hid mono">' + esc(r.aid) + "</span>" +
+      (r.name ? '<span class="hnm">' + esc(r.name) + "</span>" : "") +
+      '<span class="hst">' + cow + "<span>" + esc(hdStateWord(r)) + "</span></span></div>" +
+      '<div class="hpills">' + pills +
+      '<span class="hage">' + esc(r.at ? hdAgo(r.at) : "—") + "</span></div>" +
+      '<div class="hwhy">' + esc(hdWhy(r)) + "</div></div>";
+  }).join("") : '<div class="tbl-empty">条件に合う個体がありません</div>';
+
+  $("hdList").querySelectorAll(".hrow").forEach(function (el) {
+    el.onclick = function () {
+      var r = rows[parseInt(this.dataset.i, 10)];
+      if (!r) return;
+      go("series");
+      var sel = $("sAtt");
+      if (sel) { sel.value = String(r.att.id); renderSeries(); }
+    };
+  });
+
+  $("hdFoot").textContent = rows.length + " 件を表示（行を押すとその個体の推移が開きます）";
+  hdStaleHint();
+
+  // しきい値の表（入力中は作り直さない）
+  if (!dmBusy($("hdBandB"))) {
+    $("hdBandB").innerHTML = CH.map(function (k) {
+      var b = h.band[k];
+      return "<tr><td><b>" + esc(CH_LABEL[k]) + "</b></td>" +
+        '<td class="num"><input type="number" step="0.01" inputmode="decimal" data-lo="' + k +
+        '" value="' + (b.lo === null || b.lo === undefined ? "" : b.lo) + '" placeholder="見ない"></td>' +
+        '<td class="num"><input type="number" step="0.01" inputmode="decimal" data-hi="' + k +
+        '" value="' + (b.hi === null || b.hi === undefined ? "" : b.hi) + '" placeholder="見ない"></td>' +
+        "<td>" + esc((CH_UNIT[k] || "").trim() || "—") + "</td></tr>";
+    }).join("");
+    $("hdBandB").querySelectorAll("[data-lo]").forEach(function (el) {
+      el.onchange = function () {
+        hd().band[this.dataset.lo].lo = this.value.trim() === "" ? null : num(this.value);
+        save(); renderHerd();
+      };
+    });
+    $("hdBandB").querySelectorAll("[data-hi]").forEach(function (el) {
+      el.onchange = function () {
+        hd().band[this.dataset.hi].hi = this.value.trim() === "" ? null : num(this.value);
+        save(); renderHerd();
+      };
+    });
+  }
+}
+
+/* 「何時間」だけでは長いか短いか判断できないので、測定の回数に言い換えて出す。
+   1 日 3 回（8 時間おき）の想定なら、48 時間は測定 6 回ぶんにあたる。 */
+function hdStaleHint() {
+  var h = hd().staleH, iv = (DB.qual && DB.qual.intervalMin) || 0;
+  var txt = "";
+  if (iv > 0) {
+    var per = iv / 60, n = h / per;
+    txt = "いまの設定では、測定が " + (per >= 1 ? per.toFixed(per < 10 ? 1 : 0) + " 時間" : iv + " 分") +
+      "おきの想定なので、" + h + " 時間は測定 " + (n >= 10 ? Math.round(n) : n.toFixed(1)) + " 回ぶんにあたります。";
+    if (iv <= 60)
+      txt += "　測定間隔は「設定」タブの期待サンプル間隔で決まります。1 日 3 回の運用なら " +
+        "480 分（8 時間）に直してください。いまの " + iv + " 分は、連続測定で試していたときの値です。";
+  }
+  txt += (txt ? " " : "") + "1 日 3 回の測定でも、吸い上げに行けない日があると簡単に 1 日は空きます。" +
+    "短くしすぎると、元気な牛まで「" + HD_WORD.stale + "」で埋まります。";
+  $("hdStaleHint").textContent = txt;
+}
+
+function hdCsv() {
+  var rows = hdRows();
+  if (!rows.length) { toast("出すものがありません", "bad"); return; }
+  var out = [["individual_id", "name", "device", "last_t_iso", "age_min", "state",
+              "reason", "ph", "na_mmol_l", "ca_mmol_l", "out_of_band", "flags",
+              "conv_version", "dataset"]];
+  rows.forEach(function (r) {
+    out.push([r.aid, r.name, r.dev,
+      r.at ? new Date(r.at).toISOString() : "",
+      r.at ? Math.round((Date.now() - r.at) / 60000) : "",
+      hdStateWord(r), hdWhy(r),
+      r.conv && r.conv.ph !== null ? r.conv.ph.toFixed(3) : "",
+      r.conv && r.conv.na !== null ? r.conv.na.toFixed(3) : "",
+      r.conv && r.conv.ca !== null ? r.conv.ca.toFixed(3) : "",
+      r.ng.map(function (k) { return CH_LABEL[k]; }).join("|"),
+      r.flags.join("|"), DB.conv.version, ds()]);
+  });
+  download("mamoaru_herd_" + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "") + ".csv",
+    toCsv(out), "text/csv");
+}
+
+function hdBind() {
+  var h = hd();
+  $("hdQ").value = h.q || "";
+  $("hdQ").oninput = function () { h.q = this.value; save(); renderHerd(); };
+  $("hdOnly").value = h.onlyNg ? "1" : "0";
+  $("hdOnly").onchange = function () { h.onlyNg = this.value === "1"; save(); renderHerd(); };
+  $("hdSort").value = h.sort;
+  $("hdSort").onchange = function () { h.sort = this.value; save(); renderHerd(); };
+  $("hdStale").value = h.staleH;
+  $("hdStale").onchange = function () {
+    h.staleH = Math.max(1, num(this.value) || DEFAULT_HERD.staleH);
+    this.value = h.staleH; save(); renderHerd();
+  };
+  $("hdStalePre").onchange = function () {
+    if (!this.value) return;
+    h.staleH = parseInt(this.value, 10);
+    $("hdStale").value = h.staleH;
+    this.value = "";
+    save(); renderHerd();
+  };
+  $("hdCsv").onclick = hdCsv;
+}
+
+/* ===================== 推移 ===================== */
+var chartView = null, chartState = null, crossIdx = null;
+function fillSel(id, pairs) {
+  var el = $(id), cur = el.value;
+  el.innerHTML = pairs.map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + "</option>"; }).join("");
+  if (cur && pairs.some(function (p) { return String(p[0]) === cur; })) el.value = cur;
+}
+function renderSeries() {
+  var atts = DB.attachments.filter(inDs);
+  fillSel("sAtt", atts.map(function (t) { return [t.id, attLabel(t)]; }));
+  var attId = parseInt($("sAtt").value, 10);
+  var att = attById(attId), list = attId ? measOf(attId) : [];
+  if (!list.length) {
+    $("sRd").innerHTML = ""; $("sNote").innerHTML = '<div class="tbl-empty">測定データがありません</div>';
+    $("sQual").innerHTML = ""; drawChart([], [], null, []); return;
+  }
+  var q = qualitySeries(list), a = animalById(att.animalId), d = deviceById(att.deviceId);
+  var cs = calsOf(att.id), ok = q.filter(function (x) { return x.ok; }).length;
+  $("sRd").innerHTML = rd([[a ? a.aid : "?", "個体識別番号（法定）"], [(a && a.name) || "—", "呼称", 1],
+    [d ? d.devId : "?", "デバイス", 1], [list.length, "測定点"], [ok, "品質良好"], [cs.length, "較正記録"]]);
+  $("sNote").innerHTML = cs.length ? "" :
+    '<div class="note warn">較正の記録がありません。換算値は出さず、生電位のみを表示します。' +
+    '個体タブの装着行から較正を記録してください。</div>';
+  if (!chartView) chartView = { t0: list[0].t, t1: list[list.length - 1].t };
+  drawChart(list, q, att, []);
+  var counts = {};
+  q.forEach(function (x) { x.flags.forEach(function (f) { counts[f] = (counts[f] || 0) + 1; }); });
+  var keys = Object.keys(counts);
+  $("sQual").innerHTML = tbl([["フラグ", 0], ["意味", 0], ["件数", 1]],
+    keys.map(function (k) { return ['<span class="mono">' + esc(k) + "</span>", esc(FLAG_JA[k] || ""), counts[k]]; }),
+    "品質フラグの付いた測定点はありません");
+}
+function drawChart(list, q, att, refs) {
+  var cv = $("chart"), dpr = window.devicePixelRatio || 1;
+  var W = cv.clientWidth || 320, H = 600;
+  cv.width = W * dpr; cv.height = H * dpr;
+  var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var cs = getComputedStyle(document.body), C = function (n) { return cs.getPropertyValue(n).trim(); };
+  var inkC = C("--ink"), lineC = C("--line"), line2C = C("--line2"), mutedC = C("--muted");
+  var panelC = C("--panel"), subC = C("--sub");
+  var chC = { ph: C("--ch1"), na: C("--ch2"), ca: C("--ch3") };
+  g.fillStyle = panelC; g.fillRect(0, 0, W, H);
+  chartState = null;
+  if (!list.length) {
+    g.fillStyle = mutedC; g.font = "12px Consolas,monospace"; g.textAlign = "center";
+    g.fillText("NO DATA", W / 2, H / 2); return;
+  }
+  var showConv = $("sMode").value === "conv";
+  var L = 52, R = 10, T = 8, gap = 6;
+  var panelH = (H - T - 22 - gap * 2) / 3;
+  var t0 = chartView.t0, t1 = chartView.t1;
+  if (t1 - t0 < 60000) t1 = t0 + 60000;
+  var X = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
+
+  var idx = [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].t >= t0 && list[i].t <= t1) { if (!idx.length && i > 0) idx.push(i - 1); idx.push(i); }
+    else if (idx.length && list[i].t > t1) { idx.push(i); break; }
+  }
+  if (!idx.length) idx = list.map(function (_, i) { return i; });
+
+  g.lineJoin = "miter"; g.lineCap = "butt";
+  CH.forEach(function (k, ci) {
+    var top = T + ci * (panelH + gap), bot = top + panelH;
+    var vals = idx.map(function (i) {
+      if (!q[i].ok && showConv) return null;
+      return showConv ? convert(list[i])[k] : list[i].e[k];
+    });
+    var fin = vals.filter(function (v) { return v !== null && isFinite(v); });
+    var lo, hi;
+    if (fin.length) {
+      lo = Math.min.apply(null, fin); hi = Math.max.apply(null, fin);
+      var pd = (hi - lo) * 0.15 || Math.abs(hi * 0.05) || 1; lo -= pd; hi += pd;
+    } else { lo = 0; hi = 1; }
+    var Y = function (v) { return bot - (v - lo) / (hi - lo) * (bot - top); };
+
+    g.fillStyle = subC; g.fillRect(L, top, W - L - R, bot - top);
+    /* 罫線と目盛 */
+    g.strokeStyle = line2C; g.lineWidth = 1;
+    for (var gi = 1; gi < 4; gi++) {
+      var yy = Math.round(top + (bot - top) * gi / 4) + .5;
+      g.setLineDash([1, 2]); g.beginPath(); g.moveTo(L, yy); g.lineTo(W - R, yy); g.stroke(); g.setLineDash([]);
+    }
+    g.strokeStyle = lineC; g.strokeRect(Math.round(L) + .5, Math.round(top) + .5,
+      Math.round(W - L - R), Math.round(bot - top));
+    g.fillStyle = mutedC; g.font = "10px Consolas,monospace"; g.textAlign = "right";
+    var yDec = showConv ? (k === "na" ? 0 : 2) : ((hi - lo) < 2 ? 3 : (hi - lo) < 20 ? 2 : (hi - lo) < 200 ? 1 : 0);
+    for (var gj = 0; gj <= 4; gj++) {
+      var vv = lo + (hi - lo) * (1 - gj / 4), ty = Math.round(top + (bot - top) * gj / 4) + .5;
+      g.fillText(vv.toFixed(yDec), L - 5, ty + 3.5);
+      g.strokeStyle = lineC; g.beginPath(); g.moveTo(L - 3, ty); g.lineTo(L, ty); g.stroke();
+    }
+    /* パネル名 */
+    g.textAlign = "left";
+    var lab = CH_LABEL[k] + (showConv ? CH_UNIT[k] : " mV");
+    g.font = "600 10.5px Consolas,monospace";
+    var lw = g.measureText(lab).width + 8;
+    g.fillStyle = panelC; g.fillRect(L + 4, top + 4, lw, 14);
+    g.strokeStyle = lineC; g.strokeRect(L + 4.5, top + 4.5, lw, 14);
+    g.fillStyle = inkC; g.fillText(lab, L + 8, top + 14.5);
+
+    /* 欠測帯 */
+    g.fillStyle = mutedC; g.globalAlpha = .16;
+    idx.forEach(function (i, j) {
+      if (j > 0 && q[i].gap) g.fillRect(X(list[idx[j - 1]].t), top + 1,
+        X(list[i].t) - X(list[idx[j - 1]].t), bot - top - 2);
+    });
+    g.globalAlpha = 1;
+
+    /* 折れ線 */
+    g.strokeStyle = chC[k]; g.lineWidth = 1.2;
+    g.beginPath(); var pen = false;
+    idx.forEach(function (i, j) {
+      var v = vals[j];
+      if (v === null || !isFinite(v) || (j > 0 && q[i].gap)) { pen = false; return; }
+      var px = X(list[i].t), py = Y(v);
+      if (!pen) { g.moveTo(px, py); pen = true; } else g.lineTo(px, py);
+    });
+    g.stroke();
+
+    /* 品質不良の位置 */
+    g.fillStyle = mutedC;
+    idx.forEach(function (i) { if (!q[i].ok) g.fillRect(Math.round(X(list[i].t)), bot - 4, 1, 3); });
+
+    /* 基準値 */
+    if (k === "ca" && refs) refs.forEach(function (r) {
+      if (r.t < t0 || r.t > t1) return;
+      var px = Math.round(X(r.t)) + .5;
+      g.strokeStyle = inkC; g.lineWidth = 1; g.setLineDash([2, 2]);
+      g.beginPath(); g.moveTo(px, top + 1); g.lineTo(px, bot - 1); g.stroke(); g.setLineDash([]);
+    });
+
+    /* 十字線 */
+    if (crossIdx !== null && list[crossIdx] && list[crossIdx].t >= t0 && list[crossIdx].t <= t1) {
+      var cx = Math.round(X(list[crossIdx].t)) + .5;
+      g.strokeStyle = inkC; g.globalAlpha = .5; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, bot); g.stroke(); g.globalAlpha = 1;
+      var vi = idx.indexOf(crossIdx);
+      if (vi >= 0 && vals[vi] !== null && isFinite(vals[vi])) {
+        g.fillStyle = chC[k]; g.fillRect(cx - 2.5, Y(vals[vi]) - 2.5, 5, 5);
+      }
+    }
+  });
+  /* x 軸 */
+  g.fillStyle = mutedC; g.font = "10px Consolas,monospace"; g.textAlign = "center";
+  for (var xi = 0; xi <= 4; xi++) {
+    var tt = t0 + (t1 - t0) * xi / 4, px2 = X(tt);
+    g.strokeStyle = lineC; g.beginPath();
+    g.moveTo(Math.round(px2) + .5, H - 22); g.lineTo(Math.round(px2) + .5, H - 19); g.stroke();
+    g.fillText(fmtShort(tt), Math.min(W - 32, Math.max(32, px2)), H - 8);
+  }
+  chartState = { list: list, q: q, X: X, t0: t0, t1: t1, showConv: showConv, L: L, R: R, W: W };
+}
+(function () {
+  var cv = $("chart"), pts = new Map(), drag = null, pinch = null, moved = 0, lastTap = 0;
+  function tAt(clientX) {
+    var r = cv.getBoundingClientRect(), st = chartState;
+    if (!st) return null;
+    return st.t0 + (clientX - r.left - st.L) / (st.W - st.L - st.R) * (st.t1 - st.t0);
+  }
+  function nearest(t) {
+    var st = chartState; if (!st) return null;
+    var best = null, bd = Infinity;
+    st.list.forEach(function (m, i) { var d = Math.abs(m.t - t); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function mv(v) { return v === null ? "----" : v.toFixed(1); }
+  function showReadout(i) {
+    var st = chartState; if (!st || i === null || !st.list[i]) return;
+    var m = st.list[i], qq = st.q[i], txt = fmtTs(m.t) + "  ";
+    if (!qq.ok) txt += "品質不良（" + qq.flags.map(function (f) { return FLAG_JA[f] || f; }).join("/") + "）";
+    else if (st.showConv) {
+      var c = convert(m);
+      txt += "pH " + (c.ph === null ? "----" : c.ph.toFixed(2)) +
+        "  Na " + (c.na === null ? "----" : c.na.toFixed(0)) +
+        "  Ca " + (c.ca === null ? "----" : c.ca.toFixed(3));
+    } else txt += "pH " + mv(m.e.ph) + "  Na " + mv(m.e.na) + "  Ca " + mv(m.e.ca);
+    if (m.temp !== null) txt += "  " + m.temp.toFixed(1) + "C";
+    $("xhair").textContent = txt; $("xhair").classList.add("on");
+  }
+  function redraw() { if (curView === "series") renderSeries(); }
+  function clampView() {
+    var st = chartState; if (!st) return;
+    var full = st.list, min = full[0].t, max = full[full.length - 1].t;
+    var span = chartView.t1 - chartView.t0, lim = Math.max(60000, (max - min) * 0.002);
+    if (span < lim) { var mid = (chartView.t0 + chartView.t1) / 2;
+      chartView.t0 = mid - lim / 2; chartView.t1 = mid + lim / 2; }
+    if (chartView.t1 - chartView.t0 > (max - min)) { chartView.t0 = min; chartView.t1 = max; }
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e.clientX); moved = 0;
+    if (pts.size === 1) drag = { x: e.clientX, t0: chartView.t0, t1: chartView.t1 };
+    if (pts.size === 2) {
+      var xs = Array.from(pts.values());
+      pinch = { d: Math.abs(xs[0] - xs[1]), t0: chartView.t0, t1: chartView.t1 }; drag = null;
+    }
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!chartState) return;
+    if (!pts.has(e.pointerId)) {
+      if (e.pointerType === "mouse") { crossIdx = nearest(tAt(e.clientX)); showReadout(crossIdx); redraw(); }
+      return;
+    }
+    pts.set(e.pointerId, e.clientX);
+    if (pinch && pts.size === 2) {
+      var xs = Array.from(pts.values()), d = Math.abs(xs[0] - xs[1]);
+      if (d > 4 && pinch.d > 4) {
+        var f = pinch.d / d, mid = (pinch.t0 + pinch.t1) / 2, span = (pinch.t1 - pinch.t0) * f;
+        chartView = { t0: mid - span / 2, t1: mid + span / 2 }; clampView(); redraw();
+      }
+      return;
+    }
+    if (drag) {
+      var dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
+      var st = chartState, perPx = (drag.t1 - drag.t0) / (st.W - st.L - st.R);
+      chartView = { t0: drag.t0 - dx * perPx, t1: drag.t1 - dx * perPx }; clampView();
+      if (moved > 6) { crossIdx = null; $("xhair").classList.remove("on"); }
+      redraw();
+    }
+  });
+  function up(e) {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 0) {
+      if (drag && moved <= 6) {
+        var now = Date.now();
+        if (now - lastTap < 320) {
+          var l = chartState.list;
+          chartView = { t0: l[0].t, t1: l[l.length - 1].t };
+          crossIdx = null; $("xhair").classList.remove("on");
+        } else { crossIdx = nearest(tAt(e.clientX)); showReadout(crossIdx); }
+        lastTap = now; redraw();
+      }
+      drag = null;
+    }
+  }
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "mouse" && !pts.size) { crossIdx = null; $("xhair").classList.remove("on"); redraw(); }
+  });
+  cv.addEventListener("wheel", function (e) {
+    if (!chartState) return;
+    e.preventDefault();
+    var t = tAt(e.clientX), f = e.deltaY > 0 ? 1.18 : 1 / 1.18;
+    chartView = { t0: t - (t - chartView.t0) * f, t1: t + (chartView.t1 - t) * f };
+    clampView(); redraw();
+  }, { passive: false });
+})();
+$("sMode").onchange = renderSeries;
+$("sAtt").onchange = function () { chartView = null; crossIdx = null; renderSeries(); };
+$("sFetch").onclick = function () { bleFetchDataFor(parseInt($("sAtt").value, 10)); };
+
+/* ---------- 推移の自動更新（数秒おきにGETし、表示範囲を最新データへ追従させる） ---------- */
+var liveWatch = { on: false, timer: null, busy: false };
+var LIVE_POLL_MS = 5000;
+function liveApplyWindow() {                    // 今の表示幅(ズーム)をそのまま保って、右端だけ最新点へスライド
+  var attId = parseInt($("sAtt").value, 10), list = measOf(attId);
+  if (!list.length) return;
+  var end = list[list.length - 1].t;
+  if (!chartView) { chartView = { t0: list[0].t, t1: end }; return; }  // 初回だけは全期間で開始
+  var span = chartView.t1 - chartView.t0;
+  chartView = { t0: end - span, t1: end };
+}
+function renderLiveBtn() {
+  var b = $("sLive");
+  if (!b) return;
+  b.textContent = liveWatch.on ? "自動更新中…（止める）" : "自動更新を始める";
+  b.className = "btn" + (liveWatch.on ? " pri" : "");
+}
+function liveStop() {
+  liveWatch.on = false;
+  if (liveWatch.timer) { clearInterval(liveWatch.timer); liveWatch.timer = null; }
+  renderLiveBtn();
+}
+async function liveTick() {
+  if (!liveWatch.on || liveWatch.busy) return;
+  if (!ble.connected) { liveStop(); toast("BLE接続が切れたので自動更新を止めました", "bad"); return; }
+  var attId = parseInt($("sAtt").value, 10);
+  if (!attId) return;
+  liveWatch.busy = true;
+  try {
+    await bleFetchDataFor(attId, true);  // quiet: 内部で save()/render() まで行われる。トーストは出さない
+    if (liveWatch.on && curView === "series") { crossIdx = null; liveApplyWindow(); renderSeries(); }
+  } finally {
+    liveWatch.busy = false;
+  }
+}
+function liveStart() {
+  if (!ble.connected) { toast("先にBLE接続してください", "bad"); return; }
+  if (!parseInt($("sAtt").value, 10)) { toast("装着を選んでください", "bad"); return; }
+  liveWatch.on = true;
+  renderLiveBtn();
+  liveTick();
+  liveWatch.timer = setInterval(liveTick, LIVE_POLL_MS);
+}
+$("sLive").onclick = function () { liveWatch.on ? liveStop() : liveStart(); };
+$("sSpan").onchange = function () {
+  var attId = parseInt($("sAtt").value, 10), list = measOf(attId);
+  if (!list.length) return;
+  var end = list[list.length - 1].t, v = $("sSpan").value;
+  chartView = v === "all" ? { t0: list[0].t, t1: end } : { t0: end - parseFloat(v) * 3600000, t1: end };
+  crossIdx = null; $("xhair").classList.remove("on"); renderSeries();
+};
+window.addEventListener("resize", function () { if (curView === "series") renderSeries(); });
+
+/* ===================== 設定 ===================== */
+function loadConvForm() {
+  var cv = DB.conv, q = DB.qual;
+  $("cvVer").value = cv.version; $("cvTcal").value = cv.tCal;
+  $("cvTemp").value = String(cv.tempComp); $("cvAct").value = cv.activity;
+  $("cvPhE0").value = cv.ph.e0; $("cvPhS").value = cv.ph.slope;
+  $("cvNaE0").value = cv.na.e0; $("cvNaS").value = cv.na.slope;
+  $("cvCaE0").value = cv.ca.e0; $("cvCaS").value = cv.ca.slope;
+  $("qInt").value = q.intervalMin; $("qGap").value = q.gapFactor;
+  $("qTmin").value = q.tMin; $("qTmax").value = q.tMax;
+  $("qUns").value = q.unstableMvPerMin; $("qCal").value = q.calValidH;
+}
+$("cvSave").onclick = function () {
+  DB.conv = {
+    version: $("cvVer").value.trim() || "cv-unnamed", tCal: num($("cvTcal").value) || 25,
+    tempComp: $("cvTemp").value === "1" ? 1 : 0, activity: $("cvAct").value,
+    ph: { e0: num($("cvPhE0").value) || 0, slope: num($("cvPhS").value) || -59.16 },
+    na: { e0: num($("cvNaE0").value) || 0, slope: num($("cvNaS").value) || 59.16 },
+    ca: { e0: num($("cvCaE0").value) || 0, slope: num($("cvCaS").value) || 29.58 }
+  };
+  DB.qual = {
+    intervalMin: num($("qInt").value) || 10, gapFactor: num($("qGap").value) || 2.5,
+    tMin: num($("qTmin").value), tMax: num($("qTmax").value),
+    unstableMvPerMin: num($("qUns").value) || 8, calValidH: num($("qCal").value) || 72
+  };
+  save(); render(); toast("保存しました。生電位は変わらず換算値と品質のみ再計算されます", "ok");
+};
+$("sExport").onclick = function () {
+  var attId = parseInt($("sAtt").value, 10);
+  if (!attId) { toast("装着を選んでください", "bad"); return; }
+  var att = attById(attId), list = measOf(attId);
+  if (!list.length) { toast("この装着に測定データがありません", "bad"); return; }
+  var cv = DB.conv, q = qualitySeries(list), a = animalById(att.animalId), d = deviceById(att.deviceId);
+  var rows = [["dataset", "animal_aid", "animal_name", "device_id", "attachment_id", "t_utc", "t_jst", "seq",
+    "e_ph_mv", "e_na_mv", "e_ca_mv", "temp_c", "batt_mv", "ph", "na_mmol_l", "ca_mmol_l",
+    "quality", "flags", "conv_version", "temp_comp", "activity_correction"]];
+  list.forEach(function (m, i) {
+    var c = q[i].ok ? convert(m) : { ph: null, na: null, ca: null };
+    rows.push([ds(), a ? a.aid : "", a ? a.name : "", d ? d.devId : "", att.id,
+      new Date(m.t).toISOString(), fmtTs(m.t), m.seq === null ? "" : m.seq,
+      m.e.ph, m.e.na, m.e.ca, m.temp, m.batt,
+      c.ph === null ? "" : c.ph.toFixed(3), c.na === null ? "" : c.na.toFixed(2),
+      c.ca === null ? "" : c.ca.toFixed(4), q[i].ok ? "ok" : "bad", q[i].flags.join("|"),
+      cv.version, cv.tempComp ? "on" : "off", cv.activity]);
+  });
+  download("mamoaru_measurements_att" + att.id + "_" + ds() + ".csv", toCsv(rows));
+  toast("出力しました", "ok");
+};
+$("exMeas").onclick = function () {
+  var cv = DB.conv;
+  var rows = [["dataset", "animal_aid", "animal_name", "device_id", "attachment_id", "t_utc", "t_jst", "seq",
+    "e_ph_mv", "e_na_mv", "e_ca_mv", "temp_c", "batt_mv", "ph", "na_mmol_l", "ca_mmol_l",
+    "quality", "flags", "conv_version", "temp_comp", "activity_correction"]];
+  DB.attachments.filter(inDs).forEach(function (att) {
+    var list = measOf(att.id), q = qualitySeries(list);
+    var a = animalById(att.animalId), d = deviceById(att.deviceId);
+    list.forEach(function (m, i) {
+      var c = q[i].ok ? convert(m) : { ph: null, na: null, ca: null };
+      rows.push([ds(), a ? a.aid : "", a ? a.name : "", d ? d.devId : "", att.id,
+        new Date(m.t).toISOString(), fmtTs(m.t), m.seq === null ? "" : m.seq,
+        m.e.ph, m.e.na, m.e.ca, m.temp, m.batt,
+        c.ph === null ? "" : c.ph.toFixed(3), c.na === null ? "" : c.na.toFixed(2),
+        c.ca === null ? "" : c.ca.toFixed(4), q[i].ok ? "ok" : "bad", q[i].flags.join("|"),
+        cv.version, cv.tempComp ? "on" : "off", cv.activity]);
+    });
+  });
+  download("mamoaru_measurements_" + ds() + ".csv", toCsv(rows));
+  toast("出力しました", "ok");
+};
+$("exAll").onclick = function () {
+  download("mamoaru_phase0_backup.json", JSON.stringify(DB, null, 1), "application/json");
+  toast("書き出しました", "ok");
+};
+$("imAll").onclick = function () { $("imFile").click(); };
+$("imFile").onchange = function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  var rd2 = new FileReader();
+  rd2.onload = async function () {
+    var o;
+    try { o = JSON.parse(rd2.result); } catch (err) { toast("JSON として読めませんでした", "bad"); return; }
+    var ok = await askConfirm("復元", "現在の保存データを読み込んだ内容で置き換えます。", "復元する", true);
+    if (!ok) return;
+    Object.keys(DB).forEach(function (k) { if (o[k] !== undefined) DB[k] = o[k]; });
+    if (!DB.calibrations) DB.calibrations = [];
+    save(); loadConvForm(); setDs(ds()); toast("復元しました", "ok");
+  };
+  rd2.readAsText(f, "utf-8");
+};
+$("termRun").onclick = function () {
+  var clone = document.body.cloneNode(true);
+  Array.prototype.forEach.call(clone.querySelectorAll("script,style"), function (n) { n.remove(); });
+  Array.prototype.forEach.call(clone.querySelectorAll(".pnl"), function (c) {
+    if (c.textContent.indexOf("表示文言の自己点検") >= 0) c.remove();
+  });
+  var text = clone.textContent || "";
+  var hits = FORBIDDEN.filter(function (w) { return text.indexOf(w) >= 0; });
+  $("termOut").innerHTML = hits.length === 0
+    ? '<div class="note">点検した語のいずれも画面に出ていません（点検対象 ' + FORBIDDEN.length + " 語）</div>"
+    : '<div class="note warn">次の語が画面に出ています。文言を見直してください。<br>' + hits.map(esc).join("、") + "</div>";
+};
+$("demoGen").onclick = function () {
+  if (ds() !== "demo") { toast("データ区分をデモに切り替えてから実行してください", "bad"); return; }
+  genDemo(); chartView = null; save(); render(); toast("デモデータを作りました", "ok");
+};
+function genDemo() {
+  var t0 = Date.now() - 6 * 86400000, calv = t0 + 3 * 86400000;
+  var ani = { id: newId(), ds: "demo", aid: "9900000001", name: "デモ42", parity: 3, due: calv, calved: calv };
+  var dev = { id: newId(), ds: "demo", devId: "DEMO-0001", lot: "L-DEMO", cart: "C-DEMO" };
+  var att = { id: newId(), ds: "demo", deviceId: dev.id, animalId: ani.id, start: t0, end: null,
+    side: "left", angle: 0, depth: 2.8, shave: "yes", envT: 24, envH: 65, operator: "デモ", note: "" };
+  DB.animals.push(ani); DB.devices.push(dev); DB.attachments.push(att);
+  [1, 48, 96, 144].forEach(function (h) {
+    DB.calibrations.push({ id: newId(), ds: "demo", attId: att.id, t: t0 + h * 3600000,
+      convVersion: DB.conv.version, operator: "デモ" });
+  });
+  var cv = DB.conv, step = 6e5, n = Math.floor(6 * 86400000 / step), seq = 0;
+  for (var i = 0; i < n; i++) {
+    var t = t0 + i * step, hrs = (t - calv) / 3600000;
+    var ca = 1.20 - 0.36 * Math.exp(-Math.pow((hrs - 24) / 20, 2)) * (hrs > -6 ? 1 : 0);
+    ca += 0.012 * Math.sin(t / 3600000 * 0.9) + (Math.random() - 0.5) * 0.02;
+    var ph = 7.40 - 0.05 * Math.exp(-Math.pow((hrs - 18) / 26, 2)) + (Math.random() - 0.5) * 0.012;
+    var na = 140 + 2.2 * Math.sin(t / 86400000 * 6.283) + (Math.random() - 0.5) * 1.1;
+    var temp = 33 + 2.4 * Math.sin(t / 86400000 * 6.283 + 1) + (Math.random() - 0.5) * .5;
+    if (hrs > 40 && hrs < 42) { seq++; continue; }
+    var flags = [];
+    if (hrs > 60 && hrs < 61) { ca += (Math.random() - 0.5) * 0.5; flags.push("unstable"); }
+    var kT = (temp + 273.15) / (cv.tCal + 273.15);
+    DB.measurements.push({ id: newId(), ds: "demo", attId: att.id, t: t, seq: seq++,
+      e: { ph: +(cv.ph.e0 + cv.ph.slope * kT * ph).toFixed(2),
+           na: +(cv.na.e0 + cv.na.slope * kT * Math.log(na) / Math.LN10).toFixed(2),
+           ca: +(cv.ca.e0 + cv.ca.slope * kT * Math.log(ca) / Math.LN10).toFixed(2) },
+      temp: +temp.toFixed(1), batt: 3010 - Math.floor(i / 40), flags: flags });
+  }
+}
+$("demoDel").onclick = async function () {
+  var ok = await askConfirm("デモデータを消す", "実測データは残ります。", "消す", true);
+  if (!ok) return;
+  ["measurements", "calibrations", "attachments", "animals", "devices", "refs"].forEach(function (k) {
+    DB[k] = DB[k].filter(function (r) { return r.ds !== "demo"; });
+  });
+  chartView = null; save(); render(); toast("消しました");
+};
+$("wipe").onclick = async function () {
+  var ok = await askConfirm("すべて消去", "保存データをすべて消します。取り消せません。", "消去する", true);
+  if (!ok) return;
+  ["animals", "devices", "attachments", "measurements", "calibrations", "refs"].forEach(function (k) { DB[k] = []; });
+  DB.nextId = 1; chartView = null; save(); render(); toast("消去しました");
+};
+
+/* ===================== 全体描画 ===================== */
+function render() {
+  renderHome();
+  renderAnimals();
+  fillSel("iAtt", DB.attachments.filter(inDs).map(function (t) { return [t.id, attLabel(t)]; }));
+  renderBle();
+  renderEnvGuide();
+  if (curView === "series") renderSeries();
+  if (curView === "demo") renderDemo();
+  if (curView === "herd") renderHerd();
+  $("stCount").textContent = "測定点: " + DB.measurements.filter(inDs).length;
+}
+
+/* ===================== 起動 ===================== */
+(async function () {
+  buildTabs();
+  await load();
+  loadConvForm();
+  dmBind();
+  hdBind();
+  /* 通知は Android では Service Worker 経由でしか出せない。無くてもデモは成立する。 */
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function (r) { dmo.swReg = r; })
+      .catch(function () {});
+  }
+  setDs("measured");
+
+  var qp = new URLSearchParams(location.search);
+  if (qp.get("demo") === "1") {
+    setDs("demo");
+    if (!DB.animals.some(function (a) { return a.ds === "demo"; })) { genDemo(); save(); }
+  }
+  var wantView = qp.get("view");
+  var known = TABS.map(function (t) { return t[0]; });
+  go(known.indexOf(wantView) >= 0 ? wantView : "home");
+  var sp = qp.get("span");
+  if (sp && curView === "series") {
+    var att0 = parseInt($("sAtt").value, 10), l = att0 ? measOf(att0) : [];
+    if (l.length) {
+      var end = l[l.length - 1].t;
+      chartView = sp === "all" ? { t0: l[0].t, t1: end } : { t0: end - parseFloat(sp) * 3600000, t1: end };
+      renderSeries();
+    }
+  }
+
+  var store = idbHandle ? "IndexedDB" : "localStorage";
+  $("stStore").textContent = "保存: " + store;
+  $("stBle").textContent = "BLE: " + (bleSupported() ? "利用可" : "不可");
+  var sw = "未登録";
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    try { await navigator.serviceWorker.register("./sw.js"); sw = "登録済（オフライン起動可）"; }
+    catch (e) { sw = "登録失敗"; }
+  } else if (!window.isSecureContext) { sw = "https / localhost で有効" }
+  $("envTbl").innerHTML = tbl([["項目", 0], ["状態", 0]], [
+    ["保存先", store], ["Service Worker", sw],
+    ["Web Bluetooth", bleSupported() ? "利用可" : "この端末では使えません"],
+    ["安全なコンテキスト", window.isSecureContext ? "はい" : "いいえ"]
+  ], "");
+
+  if (!DB.seenFirst) {
+    dlgResolve = function () { DB.seenFirst = true; save(); };
+    openDlg("ご確認ください",
+      '<p class="sub">本ツールは、耳標センサの測定値を記録し、装着中の個体のようすを一覧するためのものです。</p>' +
+      '<ul class="t"><li>測定値の記録と表示を行うもので、獣医療上の判断を代替しません。</li>' +
+      '<li>センサ耳標および本ツールは法定耳標を代替しません。個体識別番号は法定の番号を正とします。</li>' +
+      '<li>較正前の換算値は目安であり、測定値として扱えません。</li>' +
+      '<li>データはこの端末内にのみ保存され、外部へ送信されません。</li></ul>',
+      '<button class="btn pri" id="_ok">確認しました</button>',
+      function () { $("_ok").onclick = function () { closeDlg(true); }; });
+  }
+})();
+</script>
+</body>
+</html>
